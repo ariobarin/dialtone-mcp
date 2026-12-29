@@ -1,6 +1,7 @@
 import { parseConfig } from "../../config.js";
 import { createCarrierAdapter } from "../../core/call-manager.js";
 import { parseMediaWsPath, routeHttpRequest } from "../../http/router.js";
+import { renderSetupRequiredPage } from "../../http/status-page.js";
 import type {
   DialToolInput,
   DialtoneBackend,
@@ -183,6 +184,13 @@ export default {
       config = parseConfig(extractEnvStrings(env), url.origin);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
+      const accept = request.headers.get("accept") ?? "";
+      if (url.pathname === "/" && request.method === "GET" && accept.includes("text/html")) {
+        return new Response(renderSetupRequiredPage(msg), {
+          status: 503,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
+      }
       return new Response(JSON.stringify({ error: `Configuration error: ${msg}` }), {
         status: 500,
         headers: { "Content-Type": "application/json; charset=utf-8" },

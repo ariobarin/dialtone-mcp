@@ -355,7 +355,9 @@ export class CallRoom {
       return this.buildListenResult("ended", 0, Boolean(input.include_audio));
     }
     if (this.phase !== "connected" || !this.mediaSocket || !this.streamId) {
-      throw new Error(`Call ${this.callId} is not ready for speech yet (phase: ${this.phase}).`);
+      throw new Error(
+        `Call ${this.callId} is not ready for speech yet (phase: ${this.phase}). Call listen() to wait for the call to connect.`
+      );
     }
 
     // Consume pending greeting if agent explicitly speaks first
@@ -572,7 +574,9 @@ export class CallRoom {
       }
     }
     if (this.phase !== "connected") {
-      throw new Error(`Call ${this.callId} is not connected (phase: ${this.phase}).`);
+      throw new Error(
+        `Call ${this.callId} is not connected (phase: ${this.phase}). Call listen() until connected.`
+      );
     }
 
     const digits = validateDtmfDigits(input.digits);
@@ -643,6 +647,11 @@ export class CallRoom {
         message: "Call is already handed off to the user.",
         elapsed_s: 0,
       };
+    }
+    if (this.phase === "handoff_ringing") {
+      throw new Error(
+        `Call ${this.callId} is already ringing the user for handoff. Wait for it to finish or call reclaim_call().`
+      );
     }
     if (this.phase !== "connected") {
       throw new Error(`Cannot hand off call ${this.callId} while in phase "${this.phase}".`);

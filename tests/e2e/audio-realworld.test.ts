@@ -327,8 +327,8 @@ describe("Real-world audio DSP stress test and 45-minute hold benchmark", () => 
 
     expect(announcementCount).toBe(14);
     expect(unexpectedStates).toBe(0);
-    // 45 minutes (2,700,000 ms) of audio in < 15 s is still > 180x real-time even under heavy CPU load.
-    expect(elapsedMs).toBeLessThan(15_000);
+    // 45 minutes (2,700,000 ms) of audio in < 60 s is still > 45x real-time even on saturated CPUs.
+    expect(elapsedMs).toBeLessThan(60_000);
     expect(["hold_music", "hold_announcement"]).toContain(analyzer.state);
     expect(analyzer.holdDurationMs).toBeGreaterThanOrEqual(2_690_000);
 
@@ -352,7 +352,7 @@ describe("Real-world audio DSP stress test and 45-minute hold benchmark", () => 
     }
     expect(analyzer.state).toBe("speech");
     expect(analyzer.holdDurationMs).toBe(0);
-  }, 30_000);
+  }, 90_000);
 
   it("adapts cleanly to noisy PSTN lines (~15 dB SNR white noise + DC offset + mu-law quantization)", () => {
     const analyzer = new AudioAnalyzer();

@@ -69,9 +69,15 @@ export async function requestTwilioCallerIdVerification(
     apiBaseUrl?: string;
     phoneNumber: string;
     friendlyName?: string;
+    callDelay?: number;
   },
   fetchFn: typeof fetch = fetch
-): Promise<{ validationCode: string; callSid: string; phoneNumber: string }> {
+): Promise<{
+  validationCode: string;
+  callSid: string;
+  phoneNumber: string;
+  alreadyVerified?: boolean;
+}> {
   const apiBase = stripTrailingSlashes(params.apiBaseUrl ?? "https://api.twilio.com");
   const url = `${apiBase}/2010-04-01/Accounts/${encodeURIComponent(params.accountSid)}/OutgoingCallerIds.json`;
 
@@ -79,6 +85,10 @@ export async function requestTwilioCallerIdVerification(
   form.set("PhoneNumber", params.phoneNumber);
   if (params.friendlyName) {
     form.set("FriendlyName", params.friendlyName);
+  }
+  if (params.callDelay !== undefined && params.callDelay > 0) {
+    const clamped = Math.max(0, Math.min(60, Math.round(params.callDelay)));
+    form.set("CallDelay", String(clamped));
   }
 
   const response = await fetchFn(url, {
@@ -99,6 +109,15 @@ export async function requestTwilioCallerIdVerification(
   }
 
   if (!response.ok) {
+    // Twilio error 21450: phone number is already verified for this account.
+    if (json.code === 21450 || json.code === "21450") {
+      return {
+        validationCode: "",
+        callSid: "",
+        phoneNumber: params.phoneNumber,
+        alreadyVerified: true,
+      };
+    }
     const message =
       typeof json.message === "string" ? json.message : text || `HTTP ${response.status}`;
     throw new Error(`Twilio caller ID verification failed (${response.status}): ${message}`);

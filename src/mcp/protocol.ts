@@ -175,6 +175,22 @@ async function handleSingleRpc(
       };
     }
 
+    case "resources/templates/list":
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          resourceTemplates: [
+            {
+              uriTemplate: "dialtone://calls/{call_id}",
+              name: "Call Summary",
+              description: "Full transcript, status, and duration for a call by call_id.",
+              mimeType: "application/json",
+            },
+          ],
+        },
+      };
+
     case "resources/read": {
       const uri = req.params?.uri;
       if (typeof uri !== "string" || !uri.startsWith("dialtone://calls/")) {

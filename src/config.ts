@@ -193,19 +193,60 @@ export function validateDestinationNumber(
 }
 
 export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneConfig {
-  const mcpAuthToken = (env.MCP_AUTH_TOKEN ?? "").trim();
-  if (!mcpAuthToken) {
-    throw new Error("Missing required environment variable: MCP_AUTH_TOKEN");
-  }
-  if (PLACEHOLDER_AUTH_TOKENS.has(mcpAuthToken.toLowerCase())) {
-    throw new Error("MCP_AUTH_TOKEN is still set to an example placeholder. Generate a random secret.");
-  }
-
   const carrierRaw = (env.CARRIER?.trim() || "twilio").toLowerCase();
   if (carrierRaw !== "twilio" && carrierRaw !== "telnyx") {
     throw new Error(`Unsupported CARRIER "${carrierRaw}". Use "twilio" or "telnyx".`);
   }
   const carrier: CarrierName = carrierRaw;
+
+  const verifyWebhookSignatures =
+    (env.VERIFY_WEBHOOK_SIGNATURES?.trim() || "true").toLowerCase() !== "false";
+
+  const missing: string[] = [];
+  const mcpAuthToken = (env.MCP_AUTH_TOKEN ?? "").trim();
+  if (!mcpAuthToken) {
+    missing.push("MCP_AUTH_TOKEN");
+  } else if (PLACEHOLDER_AUTH_TOKENS.has(mcpAuthToken.toLowerCase())) {
+    throw new Error("MCP_AUTH_TOKEN is still set to an example placeholder. Generate a random secret.");
+  }
+
+  const callerIdRaw = (env.CALLER_ID ?? "").trim();
+  if (!callerIdRaw) {
+    missing.push("CALLER_ID");
+  }
+
+  const deepgramApiKey = (env.DEEPGRAM_API_KEY ?? "").trim();
+  if (!deepgramApiKey) {
+    missing.push("DEEPGRAM_API_KEY");
+  }
+
+  const twilioAccountSid = (env.TWILIO_ACCOUNT_SID ?? "").trim();
+  const twilioAuthToken = (env.TWILIO_AUTH_TOKEN ?? "").trim();
+  if (carrier === "twilio" && (!twilioAccountSid || !twilioAuthToken)) {
+    if (!twilioAccountSid) missing.push("TWILIO_ACCOUNT_SID");
+    if (!twilioAuthToken) missing.push("TWILIO_AUTH_TOKEN");
+  }
+
+  const telnyxApiKey = (env.TELNYX_API_KEY ?? "").trim();
+  const telnyxConnectionId = (env.TELNYX_CONNECTION_ID ?? "").trim();
+  const telnyxPublicKey = env.TELNYX_PUBLIC_KEY?.trim() || undefined;
+  if (carrier === "telnyx") {
+    if (!telnyxApiKey) missing.push("TELNYX_API_KEY");
+    if (!telnyxConnectionId) missing.push("TELNYX_CONNECTION_ID");
+    if (verifyWebhookSignatures && !telnyxPublicKey) missing.push("TELNYX_PUBLIC_KEY");
+  }
+
+  if (missing.length > 0) {
+    const carrierHint =
+      carrier === "twilio" && (!twilioAccountSid || !twilioAuthToken)
+        ? " (CARRIER=twilio requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN)"
+        : carrier === "telnyx" && (!telnyxApiKey || !telnyxConnectionId)
+          ? " (CARRIER=telnyx requires TELNYX_API_KEY and TELNYX_CONNECTION_ID)"
+          : "";
+    throw new Error(
+      `Missing required environment variable${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}${carrierHint}.`
+    );
+  }
 
   const publicBaseUrl = (
     env.PUBLIC_BASE_URL?.trim() ||
@@ -213,10 +254,6 @@ export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneCon
     "http://localhost:8787"
   ).replace(/\/+$/, "");
 
-  const callerIdRaw = (env.CALLER_ID ?? "").trim();
-  if (!callerIdRaw) {
-    throw new Error("Missing required environment variable: CALLER_ID (your verified E.164 number)");
-  }
   const callerId = normalizeE164(callerIdRaw);
 
   const userPhoneRaw = env.USER_PHONE_NUMBER?.trim() || callerId;
@@ -225,47 +262,28 @@ export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneCon
   const handoffCallerIdRaw = env.HANDOFF_CALLER_ID?.trim() || callerId;
   const handoffCallerId = normalizeE164(handoffCallerIdRaw);
 
-  const deepgramApiKey = (env.DEEPGRAM_API_KEY ?? "").trim();
-  if (!deepgramApiKey) {
-    throw new Error("Missing required environment variable: DEEPGRAM_API_KEY");
-  }
-
-  const verifyWebhookSignatures =
-    (env.VERIFY_WEBHOOK_SIGNATURES?.trim() || "true").toLowerCase() !== "false";
-
   let twilio: DialtoneConfig["twilio"];
   if (carrier === "twilio") {
-    const accountSid = (env.TWILIO_ACCOUNT_SID ?? "").trim();
-    const authToken = (env.TWILIO_AUTH_TOKEN ?? "").trim();
-    if (!accountSid || !authToken) {
-      throw new Error("CARRIER=twilio requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN.");
-    }
     const dtmfModeRaw = (env.TWILIO_DTMF_MODE?.trim() || "websocket").toLowerCase();
+    if (dtmfModeRaw !== "websocket" && dtmfModeRaw !== "inband") {
+      throw new Error(
+        `Unsupported TWILIO_DTMF_MODE "${dtmfModeRaw}". Use "websocket" or "inband".`
+      );
+    }
     twilio = {
-      accountSid,
-      authToken,
+      accountSid: twilioAccountSid,
+      authToken: twilioAuthToken,
       apiBaseUrl: (env.TWILIO_API_BASE_URL?.trim() || "https://api.twilio.com").replace(/\/+$/, ""),
-      dtmfMode: dtmfModeRaw === "inband" ? "inband" : "websocket",
+      dtmfMode: dtmfModeRaw,
     };
   }
 
   let telnyx: DialtoneConfig["telnyx"];
   if (carrier === "telnyx") {
-    const apiKey = (env.TELNYX_API_KEY ?? "").trim();
-    const connectionId = (env.TELNYX_CONNECTION_ID ?? "").trim();
-    const publicKey = env.TELNYX_PUBLIC_KEY?.trim() || undefined;
-    if (!apiKey || !connectionId) {
-      throw new Error("CARRIER=telnyx requires TELNYX_API_KEY and TELNYX_CONNECTION_ID.");
-    }
-    if (verifyWebhookSignatures && !publicKey) {
-      throw new Error(
-        "CARRIER=telnyx requires TELNYX_PUBLIC_KEY when VERIFY_WEBHOOK_SIGNATURES is enabled."
-      );
-    }
     telnyx = {
-      apiKey,
-      connectionId,
-      publicKey,
+      apiKey: telnyxApiKey,
+      connectionId: telnyxConnectionId,
+      publicKey: telnyxPublicKey,
       apiBaseUrl: (env.TELNYX_API_BASE_URL?.trim() || "https://api.telnyx.com").replace(/\/+$/, ""),
     };
   }
@@ -293,7 +311,14 @@ export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneCon
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
-    .map((n) => normalizeE164(n));
+    .map((n) => {
+      try {
+        return normalizeE164(n);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(`Invalid entry in BLOCKED_NUMBERS ("${n}"): ${msg}`);
+      }
+    });
 
   const maxCallDurationS = Math.max(
     60,

@@ -23,14 +23,14 @@ export function renderStatusPage(opts: {
   const version = escapeHtml(SERVER_VERSION);
 
   const clientSnippets = {
-    claude: `claude mcp add --transport http dialtone ${rawMcpUrl} \\\n  --header 'Authorization: Bearer \${MCP_AUTH_TOKEN}'`,
-    codex: `[mcp_servers.dialtone]\nurl = "${rawMcpUrl}"\nbearer_token_env_var = "DIALTONE_MCP_TOKEN"`,
+    claude: `claude mcp add --scope user --transport http dialtone ${rawMcpUrl} \\\n  --header "Authorization: Bearer \${MCP_AUTH_TOKEN}"`,
+    codex: `codex mcp add dialtone --url ${rawMcpUrl} --bearer-token-env-var MCP_AUTH_TOKEN`,
     antigravity: JSON.stringify(
       {
         mcpServers: {
           dialtone: {
-            url: rawMcpUrl,
-            headers: { Authorization: "Bearer ${MCP_AUTH_TOKEN}" },
+            serverUrl: rawMcpUrl,
+            headers: { Authorization: "Bearer <MCP_AUTH_TOKEN>" },
           },
         },
       },
@@ -313,7 +313,7 @@ export function renderStatusPage(opts: {
     <div class="tabs" role="tablist" aria-label="MCP client">
       <button class="tab" role="tab" aria-selected="true" data-client="claude">Claude Code</button>
       <button class="tab" role="tab" aria-selected="false" data-client="codex">Codex CLI</button>
-      <button class="tab" role="tab" aria-selected="false" data-client="antigravity">Antigravity / Cursor</button>
+      <button class="tab" role="tab" aria-selected="false" data-client="antigravity">Antigravity</button>
       <button class="tab" role="tab" aria-selected="false" data-client="t3">T3 Code</button>
     </div>
     <div class="code-wrap">
@@ -366,17 +366,52 @@ export function renderStatusPage(opts: {
       });
 
       copyBtn.addEventListener("click", function () {
+        var text = pre.textContent || "";
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(pre.textContent).then(function () {
-            copyBtn.textContent = "Copied";
-            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1400);
-          });
+          navigator.clipboard.writeText(text).then(
+            function () {
+              copyBtn.textContent = "Copied";
+              setTimeout(function () { copyBtn.textContent = "Copy"; }, 1400);
+            },
+            function () {
+              copyBtn.textContent = "Select & copy";
+              setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+            }
+          );
         }
       });
 
       render();
     })();
   </script>
+</body>
+</html>`;
+}
+
+export function renderSetupRequiredPage(errorMessage: string): string {
+  const safeError = escapeHtml(errorMessage);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dialtone Setup Required</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; max-width: 640px; margin: 3.5rem auto; padding: 0 1.25rem; line-height: 1.6; }
+    h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+    p { opacity: 0.82; }
+    pre { padding: 0.9rem 1rem; border-radius: 10px; border: 1px solid rgba(127,127,127,0.3); overflow-x: auto; font-size: 0.84rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <h1>Dialtone is deployed, but secrets are not configured yet</h1>
+  <p>${safeError}</p>
+  <p>Run setup locally and upload your secrets to Cloudflare Workers:</p>
+  <pre><code>npm run setup
+npx --yes wrangler@4 secret bulk .env
+npm run doctor</code></pre>
 </body>
 </html>`;
 }

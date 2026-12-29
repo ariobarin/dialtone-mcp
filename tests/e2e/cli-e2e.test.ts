@@ -169,18 +169,23 @@ describe("Real CLI end-to-end process tests", () => {
     expect(res.stdout).toContain("Usage:");
   }, 60_000);
 
-  it("snippets prints Claude Code, Codex, and Antigravity configs with exact URL and token", async () => {
+  it("snippets prints Claude Code, Codex, Antigravity, Cursor, and T3 configs with exact URL and token", async () => {
     const res = await runCli(["snippets", "https://my.workers.dev", "tok123"]);
     expect(res.code).toBe(0);
     expect(res.stdout).toContain("Claude Code:");
     expect(res.stdout).toContain(
-      'claude mcp add --transport http dialtone https://my.workers.dev/mcp --header "Authorization: Bearer tok123"'
+      'claude mcp add --scope user --transport http dialtone https://my.workers.dev/mcp --header "Authorization: Bearer tok123"'
     );
-    expect(res.stdout).toContain("Codex CLI");
-    expect(res.stdout).toContain('url = "https://my.workers.dev/mcp"');
-    expect(res.stdout).toContain("Antigravity / Cursor");
+    expect(res.stdout).toContain("Codex CLI:");
+    expect(res.stdout).toContain(
+      "codex mcp add dialtone --url https://my.workers.dev/mcp --bearer-token-env-var MCP_AUTH_TOKEN"
+    );
+    expect(res.stdout).toContain("Antigravity (mcp_config.json):");
+    expect(res.stdout).toContain('"serverUrl": "https://my.workers.dev/mcp"');
+    expect(res.stdout).toContain("Cursor (mcp.json):");
     expect(res.stdout).toContain('"url": "https://my.workers.dev/mcp"');
     expect(res.stdout).toContain('"Authorization": "Bearer tok123"');
+    expect(res.stdout).toContain("T3 Code:");
   }, 60_000);
 
   it("setup writes .env and .dev.vars and preserves original MCP_AUTH_TOKEN when overwrite is declined", async () => {
@@ -434,4 +439,138 @@ describe("Real CLI end-to-end process tests", () => {
     expect(failRes.code).toBe(1);
     expect(failRes.stdout).toContain("[fail] caller_id: +14155551234 is not verified on Twilio");
   }, 60_000);
+
+  it("supports agent-first non-interactive setup, EOF safety, --help, CallDelay/21450, and doctor --stage deployed --json", async () => {
+    const tmpDir = makeTempDir();
+
+    // 1. Subcommand --help exits 0 safely without prompting
+    const setupHelp = await runCli(["setup", "--help"], { cwd: tmpDir });
+    expect(setupHelp.code).toBe(0);
+    expect(setupHelp.stdout).toContain("--init");
+
+    const verifyHelp = await runCli(["verify-number", "--help"], { cwd: tmpDir });
+    expect(verifyHelp.code).toBe(0);
+    expect(verifyHelp.stdout).toContain("--delay");
+
+    // 2. Interactive setup with closed stdin (EOF) must NOT falsely exit 0
+    const eofRes = await runCli(["setup"], { cwd: tmpDir });
+    expect(eofRes.code).not.toBe(0);
+    expect(fs.existsSync(path.join(tmpDir, ".env"))).toBe(false);
+
+    // 3. setup --init --json creates files, masks secrets, and preserves token on rerun
+    const init1 = await runCli(
+      ["setup", "--init", "--carrier", "twilio", "--caller-id", "+14155551234", "--json"],
+      { cwd: tmpDir }
+    );
+    expect(init1.code, init1.stderr).toBe(0);
+    const parsed1 = JSON.parse(init1.stdout) as {
+      ok: boolean;
+      tokenPreserved: boolean;
+      missingSecrets: string[];
+    };
+    expect(parsed1.ok).toBe(true);
+    expect(parsed1.tokenPreserved).toBe(false);
+    expect(parsed1.missingSecrets).toEqual([
+      "TWILIO_ACCOUNT_SID",
+      "TWILIO_AUTH_TOKEN",
+      "DEEPGRAM_API_KEY",
+    ]);
+    const token1 = parseEnvFile(fs.readFileSync(path.join(tmpDir, ".env"), "utf8")).MCP_AUTH_TOKEN;
+    expect(token1).toBeTruthy();
+    expect(init1.stdout).not.toContain(token1!);
+
+    // Add a custom safety setting and confirm re-running --init (even without explicit 'setup' verb) preserves both it and the token
+    fs.appendFileSync(path.join(tmpDir, ".env"), "BLOCKED_NUMBERS=+14155550000\n", "utf8");
+    const init2 = await runCli(
+      ["--init", "--carrier", "twilio", "--caller-id", "+14155551234", "--json"],
+      { cwd: tmpDir }
+    );
+    expect(init2.code, init2.stderr).toBe(0);
+    expect((JSON.parse(init2.stdout) as { tokenPreserved: boolean }).tokenPreserved).toBe(true);
+    const afterInit2 = parseEnvFile(fs.readFileSync(path.join(tmpDir, ".env"), "utf8"));
+    expect(afterInit2.MCP_AUTH_TOKEN).toBe(token1);
+    expect(afterInit2.BLOCKED_NUMBERS).toBe("+14155550000");
+
+    // 4. setup --from-env with missing vars exits 2 and lists all missing vars
+    const missingEnv = await runCli(["setup", "--from-env", "--json"], { cwd: tmpDir });
+    expect(missingEnv.code).toBe(2);
+    const missingParsed = JSON.parse(missingEnv.stdout) as { ok: boolean; missing: string[] };
+    expect(missingParsed.ok).toBe(false);
+    expect(missingParsed.missing).toEqual([
+      "TWILIO_ACCOUNT_SID",
+      "TWILIO_AUTH_TOKEN",
+      "DEEPGRAM_API_KEY",
+    ]);
+
+    // 5. verify-number --delay 20 handles Twilio 21450 (already verified) as exit 0 success
+    let seenDelay = "";
+    const mockTwilioAlready = await startMockServer((req) => {
+      seenDelay = new URLSearchParams(req.body).get("CallDelay") ?? "";
+      return {
+        status: 400,
+        body: { code: 21450, message: "Phone number is already verified." },
+      };
+    });
+    const alreadyRes = await runCli(
+      ["verify-number", "+14155551234", "--delay", "20", "--non-interactive", "--json"],
+      {
+        cwd: tmpDir,
+        env: {
+          CARRIER: "twilio",
+          TWILIO_ACCOUNT_SID: "ACalready",
+          TWILIO_AUTH_TOKEN: "secret",
+          TWILIO_API_BASE_URL: mockTwilioAlready.baseUrl,
+        },
+      }
+    );
+    expect(alreadyRes.code, alreadyRes.stderr).toBe(0);
+    expect(seenDelay).toBe("20");
+    expect(JSON.parse(alreadyRes.stdout)).toMatchObject({
+      ok: true,
+      alreadyVerified: true,
+    });
+
+    // 6. doctor --stage deployed --json fails with TOKEN_MISMATCH on 401 and accepts rented Twilio numbers
+    const mockTwilioRented = await startMockServer((req) => {
+      if (req.url.endsWith("/ACrent.json")) return { status: 200, body: { type: "Full" } };
+      if (req.url.includes("OutgoingCallerIds.json")) return { status: 200, body: { outgoing_caller_ids: [] } };
+      if (req.url.includes("IncomingPhoneNumbers.json")) {
+        return { status: 200, body: { incoming_phone_numbers: [{ phone_number: "+14155551234" }] } };
+      }
+      return { status: 404, body: {} };
+    });
+    const mockDg = await startMockServer(() => ({ status: 200, body: { projects: [] } }));
+    const mockMcp401 = await startMockServer((req) => {
+      if (req.url === "/health") return { status: 200, body: { ok: true } };
+      return { status: 401, body: { error: "Unauthorized" } };
+    });
+
+    const docRes = await runCli(
+      ["doctor", "--stage", "deployed", "--url", mockMcp401.baseUrl, "--json"],
+      {
+        cwd: tmpDir,
+        env: {
+          CARRIER: "twilio",
+          CALLER_ID: "+14155551234",
+          TWILIO_ACCOUNT_SID: "ACrent",
+          TWILIO_AUTH_TOKEN: "secret",
+          TWILIO_API_BASE_URL: mockTwilioRented.baseUrl,
+          DEEPGRAM_API_KEY: "dg-key",
+          DEEPGRAM_TTS_URL: `${mockDg.baseUrl}/v1/speak`,
+          MCP_AUTH_TOKEN: "local-token-that-mismatches-deployed",
+        },
+      }
+    );
+    expect(docRes.code).toBe(1);
+    const docJson = JSON.parse(docRes.stdout) as {
+      ok: boolean;
+      checks: Array<{ id: string; status: string; code?: string }>;
+    };
+    expect(docJson.ok).toBe(false);
+    expect(docJson.checks.find((c) => c.id === "caller_id")?.status).toBe("ok");
+    expect(docJson.checks.find((c) => c.id === "mcp")).toMatchObject({
+      status: "fail",
+      code: "TOKEN_MISMATCH",
+    });
+  }, 90_000);
 });

@@ -30,8 +30,14 @@
   "exports": {
     ".": "./dist/index.js"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -39,9 +45,11 @@
     "dev:node": "tsx src/runtimes/node/server.ts",
     "start": "node dist/runtimes/node/server.js",
     "deploy": "npx --yes wrangler@4 deploy",
-    "setup": "tsx src/cli/setup.ts",
+    "secrets:push": "npx --yes wrangler@4 secret bulk .env",
+    "setup": "tsx src/cli/setup.ts setup",
     "verify-number": "tsx src/cli/setup.ts verify-number",
-    "doctor": "tsx src/cli/setup.ts doctor"
+    "doctor": "tsx src/cli/setup.ts doctor",
+    "snippets": "tsx src/cli/setup.ts snippets"
   },
   "dependencies": {
     "ws": "^8.18.3",

@@ -88,11 +88,12 @@ export const MCP_SERVER_INSTRUCTIONS = [
   "Follow these practices for natural, reliable phone calls:",
   "1. Speak in short, plain spoken sentences. Never output markdown, URLs, or bullet lists in speak().",
   "2. When appropriate, identify yourself clearly as an AI assistant calling on behalf of the user.",
-  "3. Keep turn latency low: speak() defaults to wait_for_reply=true so you hear the reply in one tool call.",
-  "4. If status is 'on_hold' or hold music is playing, call listen(wait_mode='hold', timeout_s=40). Do not talk over hold music.",
-  "5. Use press_keys() for IVR menus (use 'w' for a 0.5s pause). Never try to say keypad tones aloud.",
-  "6. For identity verification, sensitive details, or live decisions, call handoff_to_user() with a 1-sentence summary, then call listen() to monitor quietly until the user hangs up or presses * to return control to you.",
-  "7. Call listen(timeout_s=0) anytime to check status or unread transcript without blocking.",
+  "3. Keep turn latency low: speak() defaults to wait_for_reply=true so you hear the reply in one tool call. Omit dial(greeting=...) when calling businesses/IVRs so you do not talk over automated menus.",
+  "4. Handle non-speech status cleanly: if status is 'ringing', call listen(); if 'on_hold' or hold music is playing, call listen(wait_mode='hold', timeout_s=40); if 'silence', check in once; if events include 'voicemail_beep', leave a brief message and call hangup().",
+  "5. If speak() returns interrupted=true, the callee spoke over you: respond directly to their transcript instead of repeating your full line.",
+  "6. Use press_keys() for IVR menus (use 'w' for a 0.5s pause). Never say keypad tones aloud.",
+  "7. For identity verification, sensitive details, or live decisions, call handoff_to_user() with a 1-sentence summary, then call listen() to monitor quietly until the user hangs up or presses * to return control to you.",
+  "8. Always end calls with hangup(farewell='...') in one step rather than calling speak('Goodbye') and leaving the line open. Keep include_audio=false unless you natively accept MCP audio blocks.",
 ].join("\n");
 
 export const DialSchema = z.object({
@@ -175,27 +176,27 @@ export const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
         caller_id: { type: "string", description: "Optional verified E.164 caller ID override." },
         voice: { type: "string", description: "Optional TTS voice override." },
         wait_for_answer: { type: "boolean", default: true, description: "Wait for pickup and opening utterance." },
-        timeout_s: { type: "number", default: 30, minimum: 5, maximum: 45 },
-        include_audio: { type: "boolean", default: false, description: "Include WAV audio clip for native-audio models." },
+        timeout_s: { type: "number", default: 30, minimum: 5, maximum: 45, description: "Max seconds to wait for answer and opening prompt (max 45)." },
+        include_audio: { type: "boolean", default: false, description: "Include WAV audio clip. Leave false unless you natively accept MCP audio content blocks." },
       },
     },
   },
   {
     name: "speak",
     description:
-      "Speak natural text onto an active call with barge-in support. Defaults to wait_for_reply=true so you hear the callee's response in one turn.",
+      "Speak natural text onto an active call with barge-in support. Defaults to wait_for_reply=true so you hear the callee's response in one turn. Returns interrupted=true and spoken_ratio if the callee spoke over you.",
     inputSchema: {
       type: "object",
       required: ["call_id", "text"],
       properties: {
-        call_id: { type: "string", minLength: 1 },
+        call_id: { type: "string", minLength: 1, description: "Active call ID returned by dial()." },
         text: { type: "string", minLength: 1, maxLength: 1500, description: "Plain spoken text (no markdown)." },
-        wait_for_reply: { type: "boolean", default: true },
-        timeout_s: { type: "number", default: 28, minimum: 1, maximum: 45 },
-        silence_ms: { type: "number", default: 900, minimum: 300, maximum: 5000 },
-        allow_barge_in: { type: "boolean", default: true },
-        voice: { type: "string" },
-        include_audio: { type: "boolean", default: false },
+        wait_for_reply: { type: "boolean", default: true, description: "After speaking, immediately listen for the callee's reply." },
+        timeout_s: { type: "number", default: 28, minimum: 1, maximum: 45, description: "Max seconds to wait for reply (max 45)." },
+        silence_ms: { type: "number", default: 900, minimum: 300, maximum: 5000, description: "Silence duration after speech before ending the turn." },
+        allow_barge_in: { type: "boolean", default: true, description: "Stop speaking immediately if the callee interrupts." },
+        voice: { type: "string", description: "Optional Deepgram Aura-2 TTS voice override." },
+        include_audio: { type: "boolean", default: false, description: "Include WAV audio clip. Leave false unless you natively accept MCP audio content blocks." },
       },
     },
   },
@@ -207,11 +208,11 @@ export const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       type: "object",
       required: ["call_id"],
       properties: {
-        call_id: { type: "string" },
-        wait_mode: { type: "string", enum: ["turn", "hold"], default: "turn" },
-        timeout_s: { type: "number", default: 28, minimum: 0, maximum: 45 },
-        silence_ms: { type: "number", default: 900, minimum: 300, maximum: 5000 },
-        include_audio: { type: "boolean", default: false },
+        call_id: { type: "string", minLength: 1, description: "Active call ID returned by dial()." },
+        wait_mode: { type: "string", enum: ["turn", "hold"], default: "turn", description: "'turn' waits for the next spoken turn; 'hold' suppresses hold music and wakes when a human speaks." },
+        timeout_s: { type: "number", default: 28, minimum: 0, maximum: 45, description: "Max seconds to wait (0 returns current state immediately; max 45)." },
+        silence_ms: { type: "number", default: 900, minimum: 300, maximum: 5000, description: "Silence duration after speech to close the turn." },
+        include_audio: { type: "boolean", default: false, description: "Include WAV audio clip. Leave false unless you natively accept MCP audio content blocks." },
       },
     },
   },
@@ -223,11 +224,11 @@ export const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       type: "object",
       required: ["call_id", "digits"],
       properties: {
-        call_id: { type: "string", minLength: 1 },
+        call_id: { type: "string", minLength: 1, description: "Active call ID returned by dial()." },
         digits: { type: "string", minLength: 1, maxLength: 64, description: "Digits and pauses, e.g. '1' or 'w1234#'." },
-        wait_for_reply: { type: "boolean", default: true },
-        timeout_s: { type: "number", default: 25, minimum: 1, maximum: 45 },
-        include_audio: { type: "boolean", default: false },
+        wait_for_reply: { type: "boolean", default: true, description: "Listen for the next IVR prompt after sending keys." },
+        timeout_s: { type: "number", default: 25, minimum: 1, maximum: 45, description: "Max seconds to wait for next prompt (max 45)." },
+        include_audio: { type: "boolean", default: false, description: "Include WAV audio clip. Leave false unless you natively accept MCP audio content blocks." },
       },
     },
   },
@@ -239,11 +240,11 @@ export const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       type: "object",
       required: ["call_id", "summary"],
       properties: {
-        call_id: { type: "string", minLength: 1 },
+        call_id: { type: "string", minLength: 1, description: "Active call ID returned by dial()." },
         summary: { type: "string", minLength: 2, maxLength: 300, description: "Brief spoken briefing for the user when their phone rings." },
         user_phone: { type: "string", description: "Optional E.164 phone override." },
         hold_message: { type: "string", maxLength: 300, description: "Optional line spoken to the callee while ringing the user." },
-        timeout_s: { type: "number", default: 35, minimum: 10, maximum: 45 },
+        timeout_s: { type: "number", default: 35, minimum: 10, maximum: 45, description: "Seconds to wait for the user to answer and press 1 (max 45)." },
       },
     },
   },
@@ -255,11 +256,11 @@ export const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       type: "object",
       required: ["call_id"],
       properties: {
-        call_id: { type: "string", minLength: 1 },
+        call_id: { type: "string", minLength: 1, description: "Active call ID returned by dial()." },
         announcement: { type: "string", maxLength: 400, description: "Optional line spoken to the callee upon reclaiming." },
-        wait_for_reply: { type: "boolean", default: true },
-        timeout_s: { type: "number", default: 25, minimum: 1, maximum: 45 },
-        include_audio: { type: "boolean", default: false },
+        wait_for_reply: { type: "boolean", default: true, description: "Listen for the callee's reply after reclaiming." },
+        timeout_s: { type: "number", default: 25, minimum: 1, maximum: 45, description: "Max seconds to wait for reply (max 45)." },
+        include_audio: { type: "boolean", default: false, description: "Include WAV audio clip. Leave false unless you natively accept MCP audio content blocks." },
       },
     },
   },
@@ -271,7 +272,7 @@ export const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       type: "object",
       required: ["call_id"],
       properties: {
-        call_id: { type: "string", minLength: 1 },
+        call_id: { type: "string", minLength: 1, description: "Active call ID returned by dial()." },
         farewell: { type: "string", maxLength: 300, description: "Optional brief goodbye spoken before disconnecting." },
       },
     },
@@ -360,7 +361,15 @@ export async function dispatchToolCall(
         };
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    let message: string;
+    if (err instanceof z.ZodError) {
+      const issues = err.issues
+        .map((i) => `${i.path.length > 0 ? i.path.join(".") : "input"}: ${i.message}`)
+        .join("; ");
+      message = `Invalid arguments for ${name}: ${issues}`;
+    } else {
+      message = err instanceof Error ? err.message : String(err);
+    }
     return {
       isError: true,
       content: [{ type: "text", text: message }],
