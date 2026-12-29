@@ -1,0 +1,15 @@
+name = "dialtone"
+main = "src/runtimes/cloudflare/worker.ts"
+compatibility_date = "2026-04-07"
+
+# Non-secret defaults are built into parseConfig() so `wrangler secret bulk .dev.vars`
+# never collides with [vars]. Add optional plain-text overrides here only if you do not
+# upload the same key as a Wrangler secret.
+
+[[durable_objects.bindings]]
+name = "CALL_SESSIONS"
+class_name = "CallSessionDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CallSessionDO"]

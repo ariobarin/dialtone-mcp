@@ -1,0 +1,61 @@
+{
+  "name": "dialtone-mcp",
+  "version": "0.1.0",
+  "description": "Remote Phone Calling MCP where your own AI agent is the brain on the call.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ariobarin/dialtone-mcp.git"
+  },
+  "homepage": "https://github.com/ariobarin/dialtone-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/ariobarin/dialtone-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "phone",
+    "voice",
+    "twilio",
+    "telnyx",
+    "deepgram",
+    "cloudflare-workers",
+    "durable-objects",
+    "ai-agent"
+  ],
+  "type": "module",
+  "bin": {
+    "dialtone": "./dist/cli/setup.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:worker": "npx --yes wrangler@4 dev",
+    "dev:node": "tsx src/runtimes/node/server.ts",
+    "start": "node dist/runtimes/node/server.js",
+    "deploy": "npx --yes wrangler@4 deploy",
+    "setup": "tsx src/cli/setup.ts",
+    "verify-number": "tsx src/cli/setup.ts verify-number",
+    "doctor": "tsx src/cli/setup.ts doctor"
+  },
+  "dependencies": {
+    "ws": "^8.18.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250408.0",
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
