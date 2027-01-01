@@ -1,12 +1,12 @@
 import { handleMcpHttpRequest, SERVER_VERSION } from "../mcp/protocol.js";
-import type { DialtoneBackend } from "../mcp/tools.js";
+import type { DailrBackend } from "../mcp/tools.js";
 import { verifyBearerAuth } from "../security/auth.js";
-import type { DialtoneConfig } from "../types.js";
+import type { DailrConfig } from "../types.js";
 import { maskPhoneNumber, renderStatusPage } from "./status-page.js";
 
 export interface HttpRouterContext {
-  config: DialtoneConfig;
-  backend: DialtoneBackend;
+  config: DailrConfig;
+  backend: DailrBackend;
   handleWebhook: (
     carrier: string,
     subpath: string,
@@ -53,7 +53,7 @@ export async function routeHttpRequest(
     return new Response(
       JSON.stringify({
         ok: true,
-        name: "dialtone",
+        name: "dailr",
         version: SERVER_VERSION,
         carrier: ctx.config.carrier,
         speech: "deepgram",
@@ -90,7 +90,7 @@ export async function routeHttpRequest(
         status: auth.status,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          "WWW-Authenticate": 'Bearer realm="dialtone"',
+          "WWW-Authenticate": 'Bearer realm="dailr"',
         },
       });
     }

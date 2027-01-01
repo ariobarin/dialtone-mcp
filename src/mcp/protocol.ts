@@ -3,10 +3,10 @@ import {
   MCP_SERVER_INSTRUCTIONS,
   MCP_TOOL_DEFINITIONS,
   dispatchToolCall,
-  type DialtoneBackend,
+  type DailrBackend,
 } from "./tools.js";
 
-export const SERVER_NAME = "dialtone";
+export const SERVER_NAME = "dailr";
 export const SERVER_VERSION = "0.1.0";
 export const SUPPORTED_PROTOCOL_VERSIONS = [
   "2025-11-25",
@@ -73,7 +73,7 @@ function negotiateProtocolVersion(requested?: unknown): string {
 
 async function handleSingleRpc(
   req: JsonRpcRequest,
-  backend: DialtoneBackend,
+  backend: DailrBackend,
   emitNotification?: (notification: Record<string, unknown>) => void,
   signal?: AbortSignal
 ): Promise<JsonRpcResponse | null> {
@@ -166,7 +166,7 @@ async function handleSingleRpc(
         id,
         result: {
           resources: calls.map((c) => ({
-            uri: `dialtone://calls/${c.call_id}`,
+            uri: `dailr://calls/${c.call_id}`,
             name: `Call ${c.call_id} (${c.to})`,
             description: `${c.purpose} [${c.phase}]`,
             mimeType: "application/json",
@@ -182,7 +182,7 @@ async function handleSingleRpc(
         result: {
           resourceTemplates: [
             {
-              uriTemplate: "dialtone://calls/{call_id}",
+              uriTemplate: "dailr://calls/{call_id}",
               name: "Call Summary",
               description: "Full transcript, status, and duration for a call by call_id.",
               mimeType: "application/json",
@@ -193,10 +193,10 @@ async function handleSingleRpc(
 
     case "resources/read": {
       const uri = req.params?.uri;
-      if (typeof uri !== "string" || !uri.startsWith("dialtone://calls/")) {
-        return jsonRpcError(id, -32602, "Invalid resource URI. Expected dialtone://calls/<call_id>.");
+      if (typeof uri !== "string" || !uri.startsWith("dailr://calls/")) {
+        return jsonRpcError(id, -32602, "Invalid resource URI. Expected dailr://calls/<call_id>.");
       }
-      const callId = uri.slice("dialtone://calls/".length);
+      const callId = uri.slice("dailr://calls/".length);
       const summary = await backend.getCallSummary(callId);
       if (!summary) {
         return jsonRpcError(id, -32002, `Call not found: ${callId}`);
@@ -272,7 +272,7 @@ async function handleSingleRpc(
  */
 export async function handleMcpHttpRequest(
   request: Request,
-  backend: DialtoneBackend
+  backend: DailrBackend
 ): Promise<Response> {
   if (request.method === "GET") {
     return new Response("Stateless MCP server: use POST /mcp with JSON-RPC 2.0.", {

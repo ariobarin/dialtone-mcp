@@ -43,7 +43,7 @@ describe("TwilioCarrier and helpers", () => {
       callId: "call_123",
       to: "+14155551234",
       from: "+14155550100",
-      publicBaseUrl: "https://dialtone.example.com/",
+      publicBaseUrl: "https://dailr.example.com/",
       streamToken: "agent.1700.sig_tok",
     });
 
@@ -58,7 +58,7 @@ describe("TwilioCarrier and helpers", () => {
     expect(form.get("To")).toBe("+14155551234");
     expect(form.get("From")).toBe("+14155550100");
     expect(form.get("StatusCallback")).toBe(
-      "https://dialtone.example.com/webhooks/twilio/status/call_123?leg=callee"
+      "https://dailr.example.com/webhooks/twilio/status/call_123?leg=callee"
     );
     expect(form.get("StatusCallbackMethod")).toBe("POST");
     expect(form.getAll("StatusCallbackEvent")).toEqual([
@@ -70,7 +70,7 @@ describe("TwilioCarrier and helpers", () => {
 
     const twiml = form.get("Twiml") ?? "";
     expect(twiml).toContain(
-      '<Stream url="wss://dialtone.example.com/ws/media/call_123/agent/agent.1700.sig_tok">'
+      '<Stream url="wss://dailr.example.com/ws/media/call_123/agent/agent.1700.sig_tok">'
     );
     expect(twiml).toContain('<Parameter name="callId" value="call_123" />');
     expect(twiml).toContain('<Parameter name="role" value="agent" />');
@@ -87,7 +87,7 @@ describe("TwilioCarrier and helpers", () => {
       userPhone: "+14155559999",
       from: "+14155550100",
       summary: "Billing agent is ready",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "monitor.1700.sig",
     });
 
@@ -97,10 +97,10 @@ describe("TwilioCarrier and helpers", () => {
     expect(form.get("To")).toBe("+14155559999");
     expect(form.get("From")).toBe("+14155550100");
     expect(form.get("Url")).toBe(
-      "https://dialtone.example.com/webhooks/twilio/handoff-screen/call_123"
+      "https://dailr.example.com/webhooks/twilio/handoff-screen/call_123"
     );
     expect(form.get("StatusCallback")).toBe(
-      "https://dialtone.example.com/webhooks/twilio/status/call_123?leg=user"
+      "https://dailr.example.com/webhooks/twilio/status/call_123?leg=user"
     );
     expect(form.get("Timeout")).toBe("25");
   });
@@ -113,24 +113,24 @@ describe("TwilioCarrier and helpers", () => {
       callId: "call_123",
       calleeProviderCallId: "CA_CALLEE_1",
       userProviderCallId: "CA_USER_1",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "monitor.1700.sig",
     });
 
-    expect(result).toEqual({ conferenceId: "dialtone-call_123" });
+    expect(result).toEqual({ conferenceId: "dailr-call_123" });
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://api.twilio.test/2010-04-01/Accounts/AC_TEST_SID/Calls/CA_CALLEE_1.json");
 
     const twiml = new URLSearchParams(String(init?.body)).get("Twiml") ?? "";
     expect(twiml).toContain('track="both_tracks"');
     expect(twiml).toContain(
-      'url="wss://dialtone.example.com/ws/media/call_123/monitor/monitor.1700.sig"'
+      'url="wss://dailr.example.com/ws/media/call_123/monitor/monitor.1700.sig"'
     );
     expect(twiml).toContain('endConferenceOnExit="false"');
     expect(twiml).toContain('jitterBufferSize="small"');
-    expect(twiml).toContain(">dialtone-call_123</Conference>");
+    expect(twiml).toContain(">dailr-call_123</Conference>");
     expect(twiml).toContain(
-      'action="https://dialtone.example.com/webhooks/twilio/callee-left/call_123"'
+      'action="https://dailr.example.com/webhooks/twilio/callee-left/call_123"'
     );
   });
 
@@ -145,7 +145,7 @@ describe("TwilioCarrier and helpers", () => {
       callId: "call_123",
       calleeProviderCallId: "CA_CALLEE_1",
       userProviderCallId: "CA_USER_1",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "agent.1800.sig",
     });
 
@@ -157,7 +157,7 @@ describe("TwilioCarrier and helpers", () => {
     const twiml = new URLSearchParams(String(calleeInit?.body)).get("Twiml") ?? "";
     expect(twiml).toContain('<Stop><Stream name="monitor" /></Stop>');
     expect(twiml).toContain(
-      '<Stream url="wss://dialtone.example.com/ws/media/call_123/agent/agent.1800.sig">'
+      '<Stream url="wss://dailr.example.com/ws/media/call_123/agent/agent.1800.sig">'
     );
 
     const [userUrl, userInit] = fetchMock.mock.calls[1]!;
@@ -171,7 +171,7 @@ describe("TwilioCarrier and helpers", () => {
     const carrier = new TwilioCarrier(twilioConfig, vi.fn<typeof fetch>());
     const baseContext = {
       callId: "call_123",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "agent.1.sig",
       handoffSummary: "Support & billing rep ready",
     };
@@ -179,7 +179,7 @@ describe("TwilioCarrier and helpers", () => {
     // status webhook
     const statusRes = await carrier.handleWebhook(
       "status",
-      new Request("https://dialtone.example.com/webhooks/twilio/status/call_123?leg=callee", {
+      new Request("https://dailr.example.com/webhooks/twilio/status/call_123?leg=callee", {
         method: "POST",
       }),
       "CallSid=CA_CALLEE_1&CallStatus=in-progress&SipResponseCode=200",
@@ -200,7 +200,7 @@ describe("TwilioCarrier and helpers", () => {
     // handoff-screen webhook
     const screenRes = await carrier.handleWebhook(
       "handoff-screen",
-      new Request("https://dialtone.example.com/webhooks/twilio/handoff-screen/call_123", {
+      new Request("https://dailr.example.com/webhooks/twilio/handoff-screen/call_123", {
         method: "POST",
       }),
       "",
@@ -209,13 +209,13 @@ describe("TwilioCarrier and helpers", () => {
     expect(screenRes.status).toBe(200);
     expect(screenRes.body).toContain("Support &amp; billing rep ready. Press 1 to join the call.");
     expect(screenRes.body).toContain(
-      'action="https://dialtone.example.com/webhooks/twilio/handoff-gather/call_123"'
+      'action="https://dailr.example.com/webhooks/twilio/handoff-gather/call_123"'
     );
 
     // handoff-gather: press 1 accepts and joins conference
     const acceptRes = await carrier.handleWebhook(
       "handoff-gather",
-      new Request("https://dialtone.example.com/webhooks/twilio/handoff-gather/call_123", {
+      new Request("https://dailr.example.com/webhooks/twilio/handoff-gather/call_123", {
         method: "POST",
       }),
       "Digits=1&CallSid=CA_USER_1",
@@ -226,12 +226,12 @@ describe("TwilioCarrier and helpers", () => {
       { kind: "handoff_accepted", callId: "call_123", userProviderCallId: "CA_USER_1" },
     ]);
     expect(acceptRes.body).toContain('hangupOnStar="true"');
-    expect(acceptRes.body).toContain(">dialtone-call_123</Conference>");
+    expect(acceptRes.body).toContain(">dailr-call_123</Conference>");
 
     // handoff-gather: press 2 declines
     const declineRes = await carrier.handleWebhook(
       "handoff-gather",
-      new Request("https://dialtone.example.com/webhooks/twilio/handoff-gather/call_123", {
+      new Request("https://dailr.example.com/webhooks/twilio/handoff-gather/call_123", {
         method: "POST",
       }),
       "Digits=2&CallSid=CA_USER_1",
@@ -251,7 +251,7 @@ describe("TwilioCarrier and helpers", () => {
     // user-left via star key vs hangup
     const starRes = await carrier.handleWebhook(
       "user-left",
-      new Request("https://dialtone.example.com/webhooks/twilio/user-left/call_123", {
+      new Request("https://dailr.example.com/webhooks/twilio/user-left/call_123", {
         method: "POST",
       }),
       "Digits=*&DialCallStatus=completed&CallStatus=in-progress",
@@ -263,7 +263,7 @@ describe("TwilioCarrier and helpers", () => {
 
     const hangupRes = await carrier.handleWebhook(
       "user-left",
-      new Request("https://dialtone.example.com/webhooks/twilio/user-left/call_123", {
+      new Request("https://dailr.example.com/webhooks/twilio/user-left/call_123", {
         method: "POST",
       }),
       "DialCallStatus=completed&CallStatus=completed",
@@ -276,7 +276,7 @@ describe("TwilioCarrier and helpers", () => {
     // callee-left
     const calleeLeftRes = await carrier.handleWebhook(
       "callee-left",
-      new Request("https://dialtone.example.com/webhooks/twilio/callee-left/call_123", {
+      new Request("https://dailr.example.com/webhooks/twilio/callee-left/call_123", {
         method: "POST",
       }),
       "DialCallStatus=completed",
@@ -365,7 +365,7 @@ describe("TwilioCarrier and helpers", () => {
         authToken: "secret",
         apiBaseUrl: "https://api.twilio.test",
         phoneNumber: "+14155550100",
-        friendlyName: "Dialtone Caller",
+        friendlyName: "Dailr Caller",
       },
       fetchMock
     );
@@ -380,7 +380,7 @@ describe("TwilioCarrier and helpers", () => {
     expect(url).toBe("https://api.twilio.test/2010-04-01/Accounts/AC_TEST/OutgoingCallerIds.json");
     const form = new URLSearchParams(String(init?.body));
     expect(form.get("PhoneNumber")).toBe("+14155550100");
-    expect(form.get("FriendlyName")).toBe("Dialtone Caller");
+    expect(form.get("FriendlyName")).toBe("Dailr Caller");
   });
 });
 
@@ -401,7 +401,7 @@ describe("TelnyxCarrier and helpers", () => {
       callId: "call_789",
       to: "+14155551234",
       from: "+14155550100",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "agent.1700.sig",
     });
 
@@ -411,7 +411,7 @@ describe("TelnyxCarrier and helpers", () => {
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
     expect(body.connection_id).toBe("conn_12345");
     expect(body.stream_url).toBe(
-      "wss://dialtone.example.com/ws/media/call_789/agent/agent.1700.sig"
+      "wss://dailr.example.com/ws/media/call_789/agent/agent.1700.sig"
     );
     expect(body.stream_track).toBe("both_tracks");
     expect(body.stream_bidirectional_mode).toBe("rtp");
@@ -439,7 +439,7 @@ describe("TelnyxCarrier and helpers", () => {
       userPhone: "+14155559999",
       from: "+14155550100",
       summary: "Agent ready",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "monitor.1.sig",
     });
     expect(handoff).toEqual({ userProviderCallId: "v3:user_1" });
@@ -455,7 +455,7 @@ describe("TelnyxCarrier and helpers", () => {
       callId: "call_789",
       calleeProviderCallId: "v3:callee_1",
       userProviderCallId: "v3:user_1",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "monitor.1.sig",
     });
     expect(bridge).toEqual({ conferenceId: "conf_real_id" });
@@ -476,7 +476,7 @@ describe("TelnyxCarrier and helpers", () => {
       calleeProviderCallId: "v3:callee_1",
       userProviderCallId: "v3:user_1",
       conferenceId: "conf_real_id",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "agent.2.sig",
     });
     expect(fetchMock.mock.calls[3]![0]).toBe(
@@ -514,12 +514,12 @@ describe("TelnyxCarrier and helpers", () => {
   it("handles Telnyx webhooks including user call.answered auto-gather, gather results, conference left, and streaming.stopped", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ data: { result: "ok" } }));
     const carrier = new TelnyxCarrier(telnyxConfig, fetchMock);
-    const req = new Request("https://dialtone.example.com/webhooks/telnyx/events/call_789", {
+    const req = new Request("https://dailr.example.com/webhooks/telnyx/events/call_789", {
       method: "POST",
     });
     const ctx = {
       callId: "call_789",
-      publicBaseUrl: "https://dialtone.example.com",
+      publicBaseUrl: "https://dailr.example.com",
       streamToken: "agent.1.sig",
     };
 

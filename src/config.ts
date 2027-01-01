@@ -1,4 +1,4 @@
-import type { CarrierName, DialtoneConfig } from "./types.js";
+import type { CarrierName, DailrConfig } from "./types.js";
 
 const E164_REGEX = /^\+[1-9]\d{6,14}$/;
 const PLACEHOLDER_AUTH_TOKENS = new Set([
@@ -8,7 +8,7 @@ const PLACEHOLDER_AUTH_TOKENS = new Set([
 ]);
 
 /**
- * Hardcoded emergency and crisis numbers that Dialtone will never dial.
+ * Hardcoded emergency and crisis numbers that Dailr will never dial.
  */
 const EMERGENCY_NUMBERS = new Set([
   "911",
@@ -131,7 +131,7 @@ export function isEmergencyNumber(raw: string): boolean {
 
 export function validateDestinationNumber(
   raw: string,
-  config: Pick<DialtoneConfig, "allowedCountries" | "blockedNumbers">
+  config: Pick<DailrConfig, "allowedCountries" | "blockedNumbers">
 ): string {
   if (isEmergencyNumber(raw)) {
     throw new Error(`Blocked destination: emergency numbers cannot be dialed (${raw}).`);
@@ -192,7 +192,7 @@ export function validateDestinationNumber(
   return e164;
 }
 
-export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneConfig {
+export function parseConfig(env: EnvRecord, requestOrigin?: string): DailrConfig {
   const carrierRaw = (env.CARRIER?.trim() || "twilio").toLowerCase();
   if (carrierRaw !== "twilio" && carrierRaw !== "telnyx") {
     throw new Error(`Unsupported CARRIER "${carrierRaw}". Use "twilio" or "telnyx".`);
@@ -262,7 +262,7 @@ export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneCon
   const handoffCallerIdRaw = env.HANDOFF_CALLER_ID?.trim() || callerId;
   const handoffCallerId = normalizeE164(handoffCallerIdRaw);
 
-  let twilio: DialtoneConfig["twilio"];
+  let twilio: DailrConfig["twilio"];
   if (carrier === "twilio") {
     const dtmfModeRaw = (env.TWILIO_DTMF_MODE?.trim() || "websocket").toLowerCase();
     if (dtmfModeRaw !== "websocket" && dtmfModeRaw !== "inband") {
@@ -278,7 +278,7 @@ export function parseConfig(env: EnvRecord, requestOrigin?: string): DialtoneCon
     };
   }
 
-  let telnyx: DialtoneConfig["telnyx"];
+  let telnyx: DailrConfig["telnyx"];
   if (carrier === "telnyx") {
     telnyx = {
       apiKey: telnyxApiKey,

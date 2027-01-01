@@ -26,7 +26,7 @@ import type {
   CallEvent,
   CallPhase,
   CallSummary,
-  DialtoneConfig,
+  DailrConfig,
   ListenResult,
   ProgressCallback,
   SpeakerRole,
@@ -56,7 +56,7 @@ export interface PersistedCallLegs {
 
 export interface CallRoomDependencies {
   callId: string;
-  config: DialtoneConfig;
+  config: DailrConfig;
   carrier: CarrierAdapter;
   sttProvider: SttProvider;
   ttsProvider: TtsProvider;
@@ -75,7 +75,7 @@ interface ActiveTtsState {
 export class CallRoom {
   readonly callId: string;
 
-  private readonly config: DialtoneConfig;
+  private readonly config: DailrConfig;
   private readonly carrier: CarrierAdapter;
   private readonly sttProvider: SttProvider;
   private readonly ttsProvider: TtsProvider;

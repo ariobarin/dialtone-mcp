@@ -63,7 +63,7 @@ function createSafePrompter() {
   async function ask(prompt: string): Promise<string> {
     if (closed || input.readableEnded) {
       throw new Error(
-        "Stdin closed before setup completed. Use `dialtone setup --init` or `--from-env` for non-interactive setup."
+        "Stdin closed before setup completed. Use `dailr setup --init` or `--from-env` for non-interactive setup."
       );
     }
     const ac = new AbortController();
@@ -76,7 +76,7 @@ function createSafePrompter() {
       return answer;
     } catch {
       throw new Error(
-        "Stdin closed before setup completed. Use `dialtone setup --init` or `--from-env` for non-interactive setup."
+        "Stdin closed before setup completed. Use `dailr setup --init` or `--from-env` for non-interactive setup."
       );
     } finally {
       rl.off("close", onClose);
@@ -90,19 +90,19 @@ function createSafePrompter() {
 }
 
 function printHelp(): void {
-  console.log(`Dialtone MCP CLI
+  console.log(`Dailr MCP CLI
 
 Usage:
-  dialtone setup [options]               Interactive or non-interactive setup (writes .env and .dev.vars)
-  dialtone verify-number [phone] [opts]  Verify your personal phone number as outbound Caller ID
-  dialtone doctor [options]              Validate config, carrier Caller ID, Deepgram, and MCP endpoint
-  dialtone snippets [BASE_URL] [TOKEN]   Print client connection snippets (Claude Code, Codex, Antigravity, Cursor, T3)
-  dialtone <command> --help              Show help for a specific command
+  dailr setup [options]               Interactive or non-interactive setup (writes .env and .dev.vars)
+  dailr verify-number [phone] [opts]  Verify your personal phone number as outbound Caller ID
+  dailr doctor [options]              Validate config, carrier Caller ID, Deepgram, and MCP endpoint
+  dailr snippets [BASE_URL] [TOKEN]   Print client connection snippets (Claude Code, Codex, Antigravity, Cursor, T3)
+  dailr <command> --help              Show help for a specific command
 `);
 }
 
 function printSetupHelp(): void {
-  console.log(`Usage: dialtone setup [options]
+  console.log(`Usage: dailr setup [options]
 
 Options:
   --init                 Scaffold .env and .dev.vars with a generated MCP_AUTH_TOKEN and blank secret slots
@@ -120,7 +120,7 @@ Options:
 }
 
 function printVerifyHelp(): void {
-  console.log(`Usage: dialtone verify-number [+1XXXXXXXXXX] [options]
+  console.log(`Usage: dailr verify-number [+1XXXXXXXXXX] [options]
 
 Options:
   --delay <0-60>         Seconds to delay Twilio's verification call (lets an agent show the code first)
@@ -132,18 +132,18 @@ Options:
 }
 
 function printDoctorHelp(): void {
-  console.log(`Usage: dialtone doctor [options]
+  console.log(`Usage: dailr doctor [options]
 
 Options:
   --stage <mode>         Check scope: local, deployed, or all (default: all)
-  --url <https://...>    Deployed Dialtone base URL (overrides PUBLIC_BASE_URL / DIALTONE_URL)
+  --url <https://...>    Deployed Dailr base URL (overrides PUBLIC_BASE_URL / DAILR_URL)
   --json                 Output structured JSON checks
   -h, --help             Show this help message
 `);
 }
 
 function printSnippetsHelp(): void {
-  console.log(`Usage: dialtone snippets [BASE_URL] [TOKEN] [options]
+  console.log(`Usage: dailr snippets [BASE_URL] [TOKEN] [options]
 
 Options:
   --show-token           Include MCP_AUTH_TOKEN from .env instead of masking it
@@ -154,12 +154,12 @@ Options:
 
 function buildClientSnippets(mcpUrl: string, token: string) {
   return {
-    claude: `claude mcp add --scope user --transport http dialtone ${mcpUrl} --header "Authorization: Bearer ${token}"`,
-    codex: `codex mcp add dialtone --url ${mcpUrl} --bearer-token-env-var MCP_AUTH_TOKEN`,
+    claude: `claude mcp add --scope user --transport http dailr ${mcpUrl} --header "Authorization: Bearer ${token}"`,
+    codex: `codex mcp add dailr --url ${mcpUrl} --bearer-token-env-var MCP_AUTH_TOKEN`,
     antigravity: JSON.stringify(
       {
         mcpServers: {
-          dialtone: {
+          dailr: {
             serverUrl: mcpUrl,
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -171,7 +171,7 @@ function buildClientSnippets(mcpUrl: string, token: string) {
     cursor: JSON.stringify(
       {
         mcpServers: {
-          dialtone: {
+          dailr: {
             url: mcpUrl,
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -378,7 +378,7 @@ async function runSetup(argv: string[]): Promise<void> {
         );
       } else {
         console.error(
-          `Missing required values for non-interactive setup: ${missing.join(", ")}. Run \`dialtone setup --init\` to scaffold .env first.`
+          `Missing required values for non-interactive setup: ${missing.join(", ")}. Run \`dailr setup --init\` to scaffold .env first.`
         );
       }
       process.exitCode = 2;
@@ -448,7 +448,7 @@ async function runSetup(argv: string[]): Promise<void> {
   // Interactive wizard
   const prompter = createSafePrompter();
   try {
-    console.log("Dialtone MCP Setup\n");
+    console.log("Dailr MCP Setup\n");
 
     if (!values.force && (fs.existsSync(envPath) || fs.existsSync(devVarsPath))) {
       const overwrite = (
@@ -532,7 +532,7 @@ async function runSetup(argv: string[]): Promise<void> {
     console.log("  npm run secrets:push");
     console.log("  npm run doctor");
 
-    const finalUrl = `${publicUrl || "https://dialtone.<your-subdomain>.workers.dev"}/mcp`;
+    const finalUrl = `${publicUrl || "https://dailr.<your-subdomain>.workers.dev"}/mcp`;
     printClientSnippets(finalUrl, "<MCP_AUTH_TOKEN>");
   } finally {
     prompter.close();
@@ -591,7 +591,7 @@ async function runVerifyNumber(argv: string[]): Promise<void> {
         authToken,
         apiBaseUrl: process.env.TWILIO_API_BASE_URL?.trim() || undefined,
         phoneNumber,
-        friendlyName: "Dialtone Verified Caller ID",
+        friendlyName: "Dailr Verified Caller ID",
         ...(callDelay !== undefined && Number.isFinite(callDelay) ? { callDelay } : {}),
       });
 
@@ -659,7 +659,7 @@ async function runVerifyNumber(argv: string[]): Promise<void> {
                 carrier: "telnyx",
                 phoneNumber: res.phoneNumber,
                 status: res.status,
-                next: `dialtone verify-number ${phoneNumber} --code <CODE>`,
+                next: `dailr verify-number ${phoneNumber} --code <CODE>`,
               },
               null,
               2
@@ -794,7 +794,7 @@ async function runDoctor(argv: string[]): Promise<void> {
             status: "fail",
             code: "TWILIO_TRIAL",
             message:
-              "Twilio Trial accounts block Media Streams (<Stream>); upgrade to pay-as-you-go to use Dialtone",
+              "Twilio Trial accounts block Media Streams (<Stream>); upgrade to pay-as-you-go to use Dailr",
             fix: "Upgrade your Twilio account to pay-as-you-go at https://console.twilio.com",
           });
         } else {
@@ -948,7 +948,7 @@ async function runDoctor(argv: string[]): Promise<void> {
   // 3. Deployed endpoint + MCP handshake check
   const targetUrl = (
     values.url?.trim() ||
-    process.env.DIALTONE_URL?.trim() ||
+    process.env.DAILR_URL?.trim() ||
     process.env.PUBLIC_BASE_URL?.trim() ||
     config.publicBaseUrl
   ).replace(/\/+$/, "");
@@ -990,7 +990,7 @@ async function runDoctor(argv: string[]): Promise<void> {
           params: {
             protocolVersion: "2025-11-25",
             capabilities: {},
-            clientInfo: { name: "dialtone-doctor", version: "0.1.0" },
+            clientInfo: { name: "dailr-doctor", version: "0.1.0" },
           },
         }),
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -1046,9 +1046,9 @@ function runSnippets(argv: string[]): void {
   loadLocalEnv();
   const base = (
     positionals[0] ??
-    process.env.DIALTONE_URL ??
+    process.env.DAILR_URL ??
     process.env.PUBLIC_BASE_URL ??
-    "https://dialtone.<your-subdomain>.workers.dev"
+    "https://dailr.<your-subdomain>.workers.dev"
   ).replace(/\/+$/, "");
 
   const token =

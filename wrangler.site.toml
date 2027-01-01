@@ -1,0 +1,9 @@
+name = "dailr-site"
+compatibility_date = "2026-04-07"
+
+routes = [
+  { pattern = "dailr.ariobarin.com", custom_domain = true }
+]
+
+[assets]
+directory = "./site"

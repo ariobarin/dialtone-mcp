@@ -1,4 +1,4 @@
-import type { DialtoneConfig } from "../types.js";
+import type { DailrConfig } from "../types.js";
 import type {
   BridgeToConferenceParams,
   BridgeToConferenceResult,
@@ -141,7 +141,7 @@ export class TwilioCarrier implements CarrierAdapter {
   readonly name = "twilio" as const;
 
   constructor(
-    private readonly config: NonNullable<DialtoneConfig["twilio"]>,
+    private readonly config: NonNullable<DailrConfig["twilio"]>,
     // Workers reject the global fetch when it is called as a method, so it is wrapped.
     private readonly fetchFn: typeof fetch = (input, init) => fetch(input, init)
   ) {}
@@ -291,7 +291,7 @@ export class TwilioCarrier implements CarrierAdapter {
     const baseUrl = stripTrailingSlashes(params.publicBaseUrl);
     const monitorUrl = this.wsUrl(baseUrl, params.callId, "monitor", params.streamToken);
     const calleeLeftUrl = `${baseUrl}/webhooks/twilio/callee-left/${encodeURIComponent(params.callId)}`;
-    const conferenceName = `dialtone-${params.callId}`;
+    const conferenceName = `dailr-${params.callId}`;
 
     const twiml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
@@ -482,7 +482,7 @@ export class TwilioCarrier implements CarrierAdapter {
         });
 
         const userLeftAction = `${baseUrl}/webhooks/twilio/user-left/${encodeURIComponent(context.callId)}`;
-        const conferenceName = `dialtone-${context.callId}`;
+        const conferenceName = `dailr-${context.callId}`;
         const twiml = [
           '<?xml version="1.0" encoding="UTF-8"?>',
           "<Response>",

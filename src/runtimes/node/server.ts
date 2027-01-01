@@ -265,11 +265,11 @@ if (isMain) {
   startNodeServer({ config })
     .then((running) => {
       console.log(
-        `Dialtone MCP listening on http://0.0.0.0:${running.port} (carrier=${config.carrier}, public=${config.publicBaseUrl})`
+        `Dailr MCP listening on http://0.0.0.0:${running.port} (carrier=${config.carrier}, public=${config.publicBaseUrl})`
       );
     })
     .catch((err) => {
-      console.error("Failed to start Dialtone server:", err);
+      console.error("Failed to start Dailr server:", err);
       process.exit(1);
     });
 }

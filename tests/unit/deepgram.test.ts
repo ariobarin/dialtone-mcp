@@ -319,7 +319,7 @@ describe("DeepgramTtsProvider", () => {
     });
 
     const received: Uint8Array[] = [];
-    for await (const chunk of tts.synthesizeMulaw("Hello from Dialtone.")) {
+    for await (const chunk of tts.synthesizeMulaw("Hello from Dailr.")) {
       received.push(chunk);
     }
 
@@ -333,7 +333,7 @@ describe("DeepgramTtsProvider", () => {
     expect(url.searchParams.get("container")).toBe("none");
     expect(url.searchParams.get("model")).toBe("aura-2-thalia-en");
     expect((init?.headers as Record<string, string>).Authorization).toBe("Token dg_tts_key");
-    expect(JSON.parse(String(init?.body))).toEqual({ text: "Hello from Dialtone." });
+    expect(JSON.parse(String(init?.body))).toEqual({ text: "Hello from Dailr." });
   });
 
   it("stops cleanly on AbortSignal without throwing", async () => {

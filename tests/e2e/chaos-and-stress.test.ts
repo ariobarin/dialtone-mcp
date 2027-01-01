@@ -65,7 +65,7 @@ interface MultiLeg {
 
 /**
  * Multi-call-aware Fake Twilio server: tracks streams per leg so 10+ calls can run
- * simultaneously on one Dialtone Node server without closing each other's streams.
+ * simultaneously on one Dailr Node server without closing each other's streams.
  */
 class MultiCallFakeTwilio {
   readonly accountSid = "ACmulti0000000000000000000000000";
@@ -199,7 +199,7 @@ afterEach(async () => {
   }
 });
 
-async function startDialtone(env: EnvRecord): Promise<{
+async function startDailr(env: EnvRecord): Promise<{
   server: RunningNodeServer;
   mcp: McpClient;
   stt: FakeSttProvider;
@@ -236,19 +236,19 @@ async function startDialtone(env: EnvRecord): Promise<{
 
 async function startSingleTwilioHarness() {
   const twilio = await new FakeTwilio().start();
-  const dialtone = await startDialtone({
+  const dailr = await startDailr({
     CARRIER: "twilio",
     TWILIO_ACCOUNT_SID: twilio.accountSid,
     TWILIO_AUTH_TOKEN: twilio.authToken,
     TWILIO_API_BASE_URL: twilio.baseUrl,
   });
-  // Push AFTER startDialtone so reverse cleanup stops twilio before closing Dialtone HTTP server.
+  // Push AFTER startDailr so reverse cleanup stops twilio before closing Dailr HTTP server.
   cleanups.push(async () => {
     await sleep(30);
     await twilio.stop();
     expect(twilio.errors).toEqual([]);
   });
-  return { twilio, ...dialtone };
+  return { twilio, ...dailr };
 }
 
 function upgradeStatus(url: string): Promise<number> {
@@ -269,7 +269,7 @@ function upgradeStatus(url: string): Promise<number> {
 describe("Chaos, concurrency, duplicate webhook, and failure-injection suite", () => {
   it("runs 10 concurrent live calls in parallel with zero cross-talk and clean summaries", async () => {
     const twilio = await new MultiCallFakeTwilio().start();
-    const { mcp, stt } = await startDialtone({
+    const { mcp, stt } = await startDailr({
       CARRIER: "twilio",
       TWILIO_ACCOUNT_SID: twilio.accountSid,
       TWILIO_AUTH_TOKEN: twilio.authToken,
@@ -542,7 +542,7 @@ describe("Chaos, concurrency, duplicate webhook, and failure-injection suite", (
     // Server remains healthy immediately after SSE abort
     const health = await fetch(`${server.baseUrl}/health`);
     expect(health.status).toBe(200);
-    expect(await health.json()).toMatchObject({ ok: true, name: "dialtone" });
+    expect(await health.json()).toMatchObject({ ok: true, name: "dailr" });
 
     // Callee speaks AFTER the client disconnected and BEFORE the next listen() starts.
     // The abandoned listener must have exited without consuming the transcript cursor.

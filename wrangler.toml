@@ -1,4 +1,4 @@
-name = "dialtone"
+name = "dailr"
 main = "src/runtimes/cloudflare/worker.ts"
 compatibility_date = "2026-04-07"
 

@@ -117,7 +117,7 @@ export interface ProgressCallback {
   (progress: number, total: number | undefined, message: string): void | Promise<void>;
 }
 
-export interface DialtoneConfig {
+export interface DailrConfig {
   mcpAuthToken: string;
   publicBaseUrl: string;
   carrier: CarrierName;

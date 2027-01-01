@@ -116,10 +116,10 @@ describe("parseConfig", () => {
         PORT: "9090",
         TTS_VOICE: "aura-2-orion-en",
       },
-      "https://worker.dialtone.dev/"
+      "https://worker.dailr.dev/"
     );
 
-    expect(cfg.publicBaseUrl).toBe("https://worker.dialtone.dev");
+    expect(cfg.publicBaseUrl).toBe("https://worker.dailr.dev");
     expect(cfg.twilio?.dtmfMode).toBe("inband");
     expect(cfg.twilio?.apiBaseUrl).toBe("https://mock.twilio.local");
     expect(cfg.userPhoneNumber).toBe("+14155550199");
@@ -139,7 +139,7 @@ describe("parseConfig", () => {
     const cfg = parseConfig({
       MCP_AUTH_TOKEN: "tok_telnyx",
       CARRIER: "telnyx",
-      PUBLIC_BASE_URL: "https://dialtone.example.com/",
+      PUBLIC_BASE_URL: "https://dailr.example.com/",
       CALLER_ID: "+14155550200",
       DEEPGRAM_API_KEY: "dg_key_456",
       TELNYX_API_KEY: "KEY_telnyx_123",
@@ -148,7 +148,7 @@ describe("parseConfig", () => {
     });
 
     expect(cfg.carrier).toBe("telnyx");
-    expect(cfg.publicBaseUrl).toBe("https://dialtone.example.com");
+    expect(cfg.publicBaseUrl).toBe("https://dailr.example.com");
     expect(cfg.twilio).toBeUndefined();
     expect(cfg.telnyx).toEqual({
       apiKey: "KEY_telnyx_123",

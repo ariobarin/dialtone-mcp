@@ -5,13 +5,13 @@ import { routeHttpRequest, type HttpRouterContext } from "../../src/http/router.
 import { SUPPORTED_PROTOCOL_VERSIONS, handleMcpHttpRequest } from "../../src/mcp/protocol.js";
 import {
   MCP_SERVER_INSTRUCTIONS,
-  type DialtoneBackend,
+  type DailrBackend,
   type ListenToolInput,
 } from "../../src/mcp/tools.js";
 import type { CallSummary, ListenResult, ProgressCallback } from "../../src/types.js";
 
 const TOKEN = "integration-secret-token-42";
-const ORIGIN = "https://dialtone.test";
+const ORIGIN = "https://dailr.test";
 const CALL_ID = "call_known";
 
 const config = parseConfig({
@@ -52,9 +52,9 @@ function listenResult(overrides: Partial<ListenResult> = {}): ListenResult {
 
 function createBackend() {
   return {
-    dial: vi.fn<DialtoneBackend["dial"]>(async () => listenResult()),
-    speak: vi.fn<DialtoneBackend["speak"]>(async () => listenResult()),
-    listen: vi.fn<DialtoneBackend["listen"]>(async (input: ListenToolInput) =>
+    dial: vi.fn<DailrBackend["dial"]>(async () => listenResult()),
+    speak: vi.fn<DailrBackend["speak"]>(async () => listenResult()),
+    listen: vi.fn<DailrBackend["listen"]>(async (input: ListenToolInput) =>
       listenResult(
         input.include_audio
           ? {
@@ -68,21 +68,21 @@ function createBackend() {
           : {}
       )
     ),
-    pressKeys: vi.fn<DialtoneBackend["pressKeys"]>(async () => listenResult()),
-    handoffToUser: vi.fn<DialtoneBackend["handoffToUser"]>(async () => ({
+    pressKeys: vi.fn<DailrBackend["pressKeys"]>(async () => listenResult()),
+    handoffToUser: vi.fn<DailrBackend["handoffToUser"]>(async () => ({
       call_id: CALL_ID,
       status: "handed_off" as const,
       message: "User joined.",
       elapsed_s: 4,
     })),
-    reclaimCall: vi.fn<DialtoneBackend["reclaimCall"]>(async () =>
+    reclaimCall: vi.fn<DailrBackend["reclaimCall"]>(async () =>
       listenResult({ status: "reclaimed" })
     ),
-    hangup: vi.fn<DialtoneBackend["hangup"]>(async () => ({ ...summary, phase: "ended" as const })),
-    getCallSummary: vi.fn<DialtoneBackend["getCallSummary"]>(async (id: string) =>
+    hangup: vi.fn<DailrBackend["hangup"]>(async () => ({ ...summary, phase: "ended" as const })),
+    getCallSummary: vi.fn<DailrBackend["getCallSummary"]>(async (id: string) =>
       id === CALL_ID ? summary : null
     ),
-    listCalls: vi.fn<DialtoneBackend["listCalls"]>(async () => [summary]),
+    listCalls: vi.fn<DailrBackend["listCalls"]>(async () => [summary]),
   };
 }
 
@@ -239,7 +239,7 @@ describe("MCP lifecycle and discovery", () => {
         resources: { subscribe: false, listChanged: false },
         prompts: { listChanged: false },
       },
-      serverInfo: { name: "dialtone", version: expect.any(String) },
+      serverInfo: { name: "dailr", version: expect.any(String) },
       instructions: MCP_SERVER_INSTRUCTIONS,
     });
   });
@@ -274,21 +274,21 @@ describe("MCP lifecycle and discovery", () => {
     const list = await rpc("resources/list");
     expect(list.result.resources).toEqual([
       expect.objectContaining({
-        uri: `dialtone://calls/${CALL_ID}`,
+        uri: `dailr://calls/${CALL_ID}`,
         mimeType: "application/json",
       }),
     ]);
-    const read = await rpc("resources/read", { uri: `dialtone://calls/${CALL_ID}` });
+    const read = await rpc("resources/read", { uri: `dailr://calls/${CALL_ID}` });
     expect(read.result.contents).toHaveLength(1);
     expect(read.result.contents[0]).toMatchObject({
-      uri: `dialtone://calls/${CALL_ID}`,
+      uri: `dailr://calls/${CALL_ID}`,
       mimeType: "application/json",
     });
     expect(JSON.parse(read.result.contents[0].text)).toEqual(summary);
   });
 
   it("returns errors for unknown calls and foreign resource URIs", async () => {
-    expect((await rpc("resources/read", { uri: "dialtone://calls/call_x" })).error).toEqual({
+    expect((await rpc("resources/read", { uri: "dailr://calls/call_x" })).error).toEqual({
       code: -32002,
       message: "Call not found: call_x",
     });

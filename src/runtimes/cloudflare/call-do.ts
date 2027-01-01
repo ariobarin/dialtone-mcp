@@ -10,7 +10,7 @@ import type {
   ReclaimCallToolInput,
   SpeakToolInput,
 } from "../../mcp/tools.js";
-import type { CallSummary, DialtoneConfig, ProgressCallback } from "../../types.js";
+import type { CallSummary, DailrConfig, ProgressCallback } from "../../types.js";
 
 export interface CfWebSocketLike {
   accept(): void;
@@ -62,21 +62,21 @@ function ndjsonLine(obj: Record<string, unknown>): Uint8Array {
  */
 export class CallSessionDO {
   private room: CallRoom | null = null;
-  private config: DialtoneConfig | null = null;
+  private config: DailrConfig | null = null;
 
   constructor(
     private readonly state: DurableObjectStateLike,
     private readonly env: CloudflareEnv
   ) {}
 
-  private ensureConfig(origin: string): DialtoneConfig {
+  private ensureConfig(origin: string): DailrConfig {
     if (!this.config) {
       this.config = parseConfig(extractEnvStrings(this.env), origin);
     }
     return this.config;
   }
 
-  private ensureRoom(callId: string, origin: string): { room: CallRoom; config: DialtoneConfig } {
+  private ensureRoom(callId: string, origin: string): { room: CallRoom; config: DailrConfig } {
     const config = this.ensureConfig(origin);
     if (!this.room) {
       const carrier = createCarrierAdapter(config);
@@ -120,8 +120,8 @@ export class CallSessionDO {
 
     // 1. Carrier Media Stream WebSocket upgrade
     if (request.headers.get("upgrade")?.toLowerCase() === "websocket") {
-      const callId = request.headers.get("x-dialtone-call-id") ?? "";
-      const roleHeader = request.headers.get("x-dialtone-role") ?? "agent";
+      const callId = request.headers.get("x-dailr-call-id") ?? "";
+      const roleHeader = request.headers.get("x-dailr-role") ?? "agent";
       const role: "agent" | "monitor" = roleHeader === "monitor" ? "monitor" : "agent";
       if (!callId) {
         return new Response("Missing call ID", { status: 400 });
@@ -172,11 +172,11 @@ export class CallSessionDO {
 
     // 2. Carrier webhook delivery
     if (url.pathname.startsWith("/internal/webhook/")) {
-      const carrierName = request.headers.get("x-dialtone-carrier") ?? "";
-      const subpath = request.headers.get("x-dialtone-subpath") ?? "";
-      const callId = request.headers.get("x-dialtone-call-id") ?? "";
-      const originalUrl = request.headers.get("x-dialtone-original-url") ?? request.url;
-      const preVerified = request.headers.get("x-dialtone-sig-verified") === "1";
+      const carrierName = request.headers.get("x-dailr-carrier") ?? "";
+      const subpath = request.headers.get("x-dailr-subpath") ?? "";
+      const callId = request.headers.get("x-dailr-call-id") ?? "";
+      const originalUrl = request.headers.get("x-dailr-original-url") ?? request.url;
+      const preVerified = request.headers.get("x-dailr-sig-verified") === "1";
 
       const config = this.ensureConfig(origin);
       const carrier = createCarrierAdapter(config);

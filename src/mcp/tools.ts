@@ -71,7 +71,7 @@ export interface HandoffResult {
  * Runtime-agnostic backend interface implemented by CallManager (Node)
  * and the Durable Object proxy (Cloudflare Workers).
  */
-export interface DialtoneBackend {
+export interface DailrBackend {
   dial(input: DialToolInput, onProgress?: ProgressCallback, signal?: AbortSignal): Promise<ListenResult>;
   speak(input: SpeakToolInput, onProgress?: ProgressCallback, signal?: AbortSignal): Promise<ListenResult>;
   listen(input: ListenToolInput, onProgress?: ProgressCallback, signal?: AbortSignal): Promise<ListenResult>;
@@ -84,7 +84,7 @@ export interface DialtoneBackend {
 }
 
 export const MCP_SERVER_INSTRUCTIONS = [
-  "You are placing and conducting real phone calls on the user's behalf via Dialtone.",
+  "You are placing and conducting real phone calls on the user's behalf via Dailr.",
   "Follow these practices for natural, reliable phone calls:",
   "1. Speak in short, plain spoken sentences. Never output markdown, URLs, or bullet lists in speak().",
   "2. When appropriate, identify yourself clearly as an AI assistant calling on behalf of the user.",
@@ -307,7 +307,7 @@ function formatListenToolResult(result: ListenResult): McpToolCallResult {
 }
 
 export async function dispatchToolCall(
-  backend: DialtoneBackend,
+  backend: DailrBackend,
   name: string,
   rawArgs: unknown,
   onProgress?: ProgressCallback,

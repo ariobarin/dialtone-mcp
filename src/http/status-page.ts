@@ -23,12 +23,12 @@ export function renderStatusPage(opts: {
   const version = escapeHtml(SERVER_VERSION);
 
   const clientSnippets = {
-    claude: `claude mcp add --scope user --transport http dialtone ${rawMcpUrl} \\\n  --header "Authorization: Bearer \${MCP_AUTH_TOKEN}"`,
-    codex: `codex mcp add dialtone --url ${rawMcpUrl} --bearer-token-env-var MCP_AUTH_TOKEN`,
+    claude: `claude mcp add --scope user --transport http dailr ${rawMcpUrl} \\\n  --header "Authorization: Bearer \${MCP_AUTH_TOKEN}"`,
+    codex: `codex mcp add dailr --url ${rawMcpUrl} --bearer-token-env-var MCP_AUTH_TOKEN`,
     antigravity: JSON.stringify(
       {
         mcpServers: {
-          dialtone: {
+          dailr: {
             serverUrl: rawMcpUrl,
             headers: { Authorization: "Bearer <MCP_AUTH_TOKEN>" },
           },
@@ -46,7 +46,7 @@ export function renderStatusPage(opts: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dialtone</title>
+  <title>Dailr</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -280,7 +280,7 @@ export function renderStatusPage(opts: {
   <main>
     <header>
       <div>
-        <h1>Dialtone</h1>
+        <h1>Dailr</h1>
         <p class="subtitle">Remote Phone Calling MCP. Your own agent stays on the line.</p>
       </div>
       <div class="pill" role="status"><span class="dot"></span>Online &middot; v${version}</div>
@@ -395,7 +395,7 @@ export function renderSetupRequiredPage(errorMessage: string): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dialtone Setup Required</title>
+  <title>Dailr Setup Required</title>
   <style>
     :root { color-scheme: light dark; }
     body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; max-width: 640px; margin: 3.5rem auto; padding: 0 1.25rem; line-height: 1.6; }
@@ -406,7 +406,7 @@ export function renderSetupRequiredPage(errorMessage: string): string {
   </style>
 </head>
 <body>
-  <h1>Dialtone is deployed, but secrets are not configured yet</h1>
+  <h1>Dailr is deployed, but secrets are not configured yet</h1>
   <p>${safeError}</p>
   <p>Run setup locally and upload your secrets to Cloudflare Workers:</p>
   <pre><code>npm run setup

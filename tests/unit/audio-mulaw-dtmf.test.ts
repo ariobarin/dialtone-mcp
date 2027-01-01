@@ -98,9 +98,9 @@ describe("mu-law codec, base64, WAV packaging and RMS", () => {
     expect(bytesToBase64(new Uint8Array(0))).toBe("");
     expect(base64ToBytes("")).toEqual(new Uint8Array(0));
 
-    const hello = new TextEncoder().encode("hello dialtone");
+    const hello = new TextEncoder().encode("hello dailr");
     const helloB64 = bytesToBase64(hello);
-    expect(helloB64).toBe("aGVsbG8gZGlhbHRvbmU=");
+    expect(helloB64).toBe("aGVsbG8gZGFpbHI=");
     expect(base64ToBytes(helloB64)).toEqual(hello);
 
     // 256 KB buffer spans many 8 KB chunks without call stack overflow

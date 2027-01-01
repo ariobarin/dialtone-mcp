@@ -1,4 +1,4 @@
-# Dialtone
+# dailr
 
 **Let your AI agent make phone calls, from your own number.**
 
@@ -6,15 +6,14 @@
 
 Your agent dials, speaks, navigates phone menus, and waits on hold. If the other side needs you, it rings your cell with a 1-sentence brief and bridges you in, then takes back over when you hang up or press `*`.
 
+Website: **[dailr.ariobarin.com](https://dailr.ariobarin.com)**
+
 ## Set it up
 
 Paste this into Claude Code, Codex, Antigravity, or T3 Code:
 
 ```text
-Set up https://github.com/ariobarin/dialtone-mcp for me.
-Clone it and follow docs/agent-setup.md. Never ask me to paste secrets
-into chat. Stop only when you need me to sign in, fill in a key in .env,
-or answer the phone verification call. Do not place any other call without asking.
+Set up dailr for me using https://dailr.ariobarin.com/llms.txt
 ```
 
 You need an upgraded (pay-as-you-go) [Twilio](https://www.twilio.com) account, a [Deepgram](https://deepgram.com) account, a [Cloudflare](https://cloudflare.com) account, and your phone nearby.

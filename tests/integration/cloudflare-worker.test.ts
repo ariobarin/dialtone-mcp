@@ -10,7 +10,7 @@ import { fromBase64, signStreamToken } from "../../src/security/auth.js";
 import { computeTwilioSignature } from "../../src/security/twilio-sig.js";
 import type { CallSummary, ListenResult } from "../../src/types.js";
 
-const ORIGIN = "https://dialtone.test";
+const ORIGIN = "https://dailr.test";
 const TOKEN = "worker-secret-token-42";
 const TWILIO_SID = "ACworker";
 const TWILIO_TOKEN = "twilio-worker-token";
@@ -258,7 +258,7 @@ function callTool<T = ListenResult>(name: string, args: Record<string, unknown>)
 }
 
 async function readCall(callId: string): Promise<RpcMessage> {
-  const response = await postMcp("resources/read", { uri: `dialtone://calls/${callId}` });
+  const response = await postMcp("resources/read", { uri: `dailr://calls/${callId}` });
   return (await response.json()) as RpcMessage;
 }
 

@@ -1,0 +1,28 @@
+# dailr
+
+> Phone calls for your AI agent, from your own number.
+> Website: https://dailr.ariobarin.com
+> Repository: https://github.com/ariobarin/dailr
+
+## Agent Setup Instructions
+
+If a user asks you to set up dailr:
+
+1. Clone https://github.com/ariobarin/dailr
+2. Read and follow `docs/agent-setup.md` step by step.
+3. Hard rules:
+   - Never ask the user to paste API keys or auth tokens into chat. Have them fill in `.env` directly (or use your client's private secret prompt).
+   - Never print `.env` or `MCP_AUTH_TOKEN` to chat.
+   - Leave `PUBLIC_BASE_URL` blank on Cloudflare Workers (auto-detected per request).
+   - Always pass non-interactive flags (`--init`, `--json`, `--non-interactive`).
+   - Do not place any live phone call (other than the carrier's number-verification call after asking the user) without explicit confirmation.
+
+## What dailr is
+
+- A stateless Streamable HTTP MCP server (`/mcp`) exposing 7 tools: `dial`, `speak`, `listen`, `press_keys`, `handoff_to_user`, `reclaim_call`, `hangup`.
+- Your existing AI agent (Claude Code, Codex, Antigravity, or T3 Code) stays directly on the call with full access to your local files, calendar, and tools. No separate OpenAI Realtime voice bot.
+- Uses your own verified personal phone number as Caller ID ($0/mo number rental).
+- Runs on Cloudflare Workers + SQLite Durable Objects ($0/mo Free plan).
+- Telephony via Twilio (default, ~$0.018/min US; requires upgraded pay-as-you-go account) or Telnyx (~$0.011/min).
+- Speech via Deepgram Nova-3 STT + Aura-2 TTS (~$0.013/min; $200 free signup credit).
+- Bidirectional conference handoff: rings your cell ("Press 1 to join"), bridges you and the callee while the agent monitors silently, and returns control automatically when you hang up or press `*`.
