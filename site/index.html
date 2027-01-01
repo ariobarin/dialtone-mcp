@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>operator - Phone calls for your coding agent</title>
-<meta name="description" content="Open-source MCP server that connects Claude Code, Codex, Antigravity, and T3 Code to a real phone line using your own number." />
+<meta name="description" content="Open-source MCP server for real phone calls from your own number. Your agent talks, waits on hold, and rings you when needed." />
 <meta property="og:title" content="operator - Phone calls for your coding agent" />
-<meta property="og:description" content="Connect your coding agent to a real phone line from your own caller ID. Navigates menus, waits on hold, and rings your cell when needed." />
+<meta property="og:description" content="Your number. Waits on hold. Rings you when needed." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://operator.ariobarin.com" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -18,25 +18,23 @@
     --bg: #FFFFFF;
     --surface: #F7F7F6;
     --rule: #E4E4E2;
-    --rule-strong: #111111;
     --ink: #111111;
-    --ink-2: #4A4A48;
-    --ink-3: #6E6E6B;
+    --ink-2: #52524F;
+    --ink-3: #767672;
     --signal: #D9381E;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --max: 820px;
+    --max: 800px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
     font-family: var(--sans);
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -50,12 +48,6 @@
     outline-offset: 2px;
   }
 
-  code {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--ink);
-  }
-
   .col {
     max-width: var(--max);
     margin: 0 auto;
@@ -65,16 +57,14 @@
     .col { padding: 0 20px; }
   }
 
-  /* Header */
   header {
     border-bottom: 1px solid var(--rule);
   }
   .nav {
-    height: 60px;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
   }
   .wordmark {
     display: inline-flex;
@@ -94,7 +84,6 @@
   }
   .nav-links {
     display: flex;
-    align-items: center;
     gap: 22px;
     font-family: var(--mono);
     font-size: 12.5px;
@@ -102,38 +91,33 @@
   }
   .nav-links a:hover { color: var(--ink); }
 
-  /* Sections separated strictly by 1px rules */
   section {
-    padding: 48px 0;
+    padding: 40px 0;
     border-bottom: 1px solid var(--rule);
   }
   .hero {
-    padding: 64px 0 52px;
+    padding: 56px 0 44px;
   }
 
   h1 {
-    margin: 0 0 16px;
+    margin: 0 0 12px;
     font-size: clamp(32px, 4.6vw, 44px);
     line-height: 1.06;
     letter-spacing: -0.04em;
     font-weight: 600;
-    max-width: 780px;
   }
   .lead {
-    margin: 0 0 28px;
+    margin: 0 0 26px;
     font-size: 17px;
-    line-height: 1.5;
     color: var(--ink-2);
-    max-width: 620px;
   }
 
-  /* Sharp Swiss command bar */
   .cmd-bar {
     display: flex;
     align-items: stretch;
-    border: 1px solid var(--rule-strong);
+    border: 1px solid var(--ink);
     background: var(--surface);
-    max-width: 680px;
+    max-width: 650px;
   }
   .cmd-code {
     flex: 1;
@@ -141,7 +125,6 @@
     padding: 12px 14px;
     font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.4;
     color: var(--ink);
     overflow-x: auto;
     white-space: nowrap;
@@ -149,7 +132,7 @@
   .cmd-copy {
     appearance: none;
     border: 0;
-    border-left: 1px solid var(--rule-strong);
+    border-left: 1px solid var(--ink);
     background: var(--ink);
     color: #FFFFFF;
     font-family: var(--mono);
@@ -164,28 +147,24 @@
   .cmd-copy.copied { background: var(--signal); }
 
   .hero-meta {
-    margin-top: 14px;
+    margin-top: 12px;
     font-family: var(--mono);
     font-size: 12px;
     color: var(--ink-3);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
   }
 
-  /* Section label */
+  /* Call log */
   .sec-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
   .sec-label {
     font-family: var(--mono);
     font-size: 12px;
-    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--ink-3);
@@ -193,8 +172,6 @@
   .switch-links {
     display: flex;
     gap: 14px;
-    font-family: var(--mono);
-    font-size: 12px;
   }
   .switch-btn {
     appearance: none;
@@ -213,7 +190,6 @@
     border-bottom-color: var(--signal);
   }
 
-  /* Transcript log: strict Swiss timetable */
   .log {
     display: flex;
     flex-direction: column;
@@ -221,20 +197,16 @@
   }
   .log-row {
     display: grid;
-    grid-template-columns: 58px 84px 1fr;
+    grid-template-columns: 54px 80px 1fr;
     gap: 12px;
-    padding: 11px 0;
+    padding: 10px 0;
     border-bottom: 1px solid var(--rule);
     align-items: baseline;
     font-size: 14px;
   }
   .log-row:last-child { border-bottom: 0; padding-bottom: 0; }
   @media (max-width: 560px) {
-    .log-row {
-      grid-template-columns: 48px 72px 1fr;
-      gap: 8px;
-      font-size: 13.5px;
-    }
+    .log-row { grid-template-columns: 46px 68px 1fr; gap: 8px; font-size: 13px; }
   }
   .log-t {
     font-family: var(--mono);
@@ -250,86 +222,41 @@
   }
   .log-who.op { color: var(--signal); }
   .log-who.you { color: var(--ink); }
-  .log-msg {
-    color: var(--ink);
-    min-width: 0;
-  }
   .log-msg.mono {
     font-family: var(--mono);
     font-size: 12.5px;
     color: var(--ink-2);
   }
 
-  /* Specification rows (How it works & Safety) */
-  .spec-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--rule);
-  }
-  .spec-row {
+  /* Compact 4-column spec strip (no paragraphs) */
+  .strip {
     display: grid;
-    grid-template-columns: 168px 1fr;
-    gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--rule);
-    align-items: baseline;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
   }
-  .spec-row:last-child { border-bottom: 0; padding-bottom: 0; }
-  @media (max-width: 600px) {
-    .spec-row {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
+  @media (max-width: 640px) {
+    .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   }
-  .spec-k {
+  .cell-k {
     font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink);
-  }
-  .spec-v {
-    font-size: 14.5px;
-    color: var(--ink-2);
-  }
-  .spec-v strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  /* Numbers strip */
-  .nums {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-  @media (max-width: 580px) {
-    .nums { grid-template-columns: 1fr; gap: 18px; }
-  }
-  .num-val {
-    font-size: clamp(30px, 4vw, 40px);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
+    font-size: 12px;
+    color: var(--ink-3);
     margin-bottom: 4px;
   }
-  .num-lbl {
-    font-size: 13.5px;
+  .cell-v {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 2px;
+  }
+  .cell-s {
+    font-family: var(--mono);
+    font-size: 12px;
     color: var(--ink-2);
   }
-  .nums-note {
-    margin: 22px 0 0;
-    font-size: 13.5px;
-    color: var(--ink-3);
-  }
-  .nums-note a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
 
-  /* Footer */
   footer {
-    padding: 28px 0 44px;
+    padding: 24px 0 36px;
     font-family: var(--mono);
     font-size: 12px;
     color: var(--ink-3);
@@ -367,113 +294,50 @@
 
 <main class="col">
 
-  <!-- HERO -->
   <section class="hero">
     <h1>Phone calls for your coding agent.</h1>
-    <p class="lead">
-      An open-source MCP server that connects Claude Code, Codex, Antigravity, and T3 Code to a real phone line using your own number. It navigates menus, waits on hold, and rings your cell when a person needs you.
-    </p>
+    <p class="lead">Your number. Waits on hold. Rings you when needed.</p>
 
     <div class="cmd-bar">
       <div class="cmd-code" id="prompt-code">Set up operator using https://operator.ariobarin.com/llms.txt</div>
       <button class="cmd-copy" id="copy-btn" type="button">Copy</button>
     </div>
 
-    <div class="hero-meta">
-      <span>Paste into your agent</span>
-      <span>MIT License</span>
-      <span>Cloudflare Workers</span>
-      <span>Twilio or Telnyx + Deepgram</span>
-    </div>
+    <div class="hero-meta">Paste into Claude Code, Codex, Antigravity, or T3 Code.</div>
   </section>
 
-  <!-- CONCRETE CALL LOG -->
-  <section aria-label="Example call transcript">
+  <section aria-label="Example call">
     <div class="sec-head">
-      <span class="sec-label" id="log-title">Call log &middot; Northwind Air &middot; +1 800 555 0144</span>
+      <span class="sec-label" id="log-title">Northwind Air &middot; +1 800 555 0144</span>
       <div class="switch-links" role="tablist" aria-label="Example calls">
-        <button class="switch-btn active" role="tab" aria-selected="true" data-log="airline">airline handoff</button>
-        <button class="switch-btn" role="tab" aria-selected="false" data-log="dentist">dentist + calendar</button>
+        <button class="switch-btn active" role="tab" aria-selected="true" data-log="airline">airline</button>
+        <button class="switch-btn" role="tab" aria-selected="false" data-log="dentist">dentist</button>
       </div>
     </div>
-
     <div class="log" id="log-body"></div>
   </section>
 
-  <!-- ARCHITECTURE SPEC -->
-  <section id="how-it-works">
-    <div class="sec-head">
-      <span class="sec-label">How it works</span>
-    </div>
-
-    <div class="spec-list">
-      <div class="spec-row">
-        <div class="spec-k">Your agent</div>
-        <div class="spec-v">Drives the call through 7 MCP tools (<code>dial</code>, <code>speak</code>, <code>listen</code>, <code>press_keys</code>, <code>handoff_to_user</code>, <code>reclaim_call</code>, <code>hangup</code>) while keeping full access to your local files and calendar. No separate voice bot.</div>
-      </div>
-      <div class="spec-row">
-        <div class="spec-k">Cloudflare</div>
-        <div class="spec-v">Runs the stateless HTTP MCP server and per-call SQLite Durable Object in your own account (<strong>$0/mo</strong> on the free plan). Detects hold music and voicemail beeps in TypeScript.</div>
-      </div>
-      <div class="spec-row">
-        <div class="spec-k">Deepgram</div>
-        <div class="spec-v">Turns inbound phone audio into text (Nova-3) and your agent's replies into speech (Aura-2) at <strong>~1.3&cent;/min</strong>. The $200 signup credit covers roughly the first 15,000 minutes.</div>
-      </div>
-      <div class="spec-row">
-        <div class="spec-k">Twilio / Telnyx</div>
-        <div class="spec-v">Places the PSTN call from your verified personal caller ID (<strong>$0/mo</strong> number rental). Twilio is <strong>~1.8&cent;/min</strong> US (requires a $20 pay-as-you-go top-up); Telnyx is <strong>~1.1&cent;/min</strong>.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- COST -->
-  <section id="pricing">
-    <div class="sec-head">
-      <span class="sec-label">Cost</span>
-    </div>
-
-    <div class="nums">
+  <section aria-label="Stack and cost">
+    <div class="strip">
       <div>
-        <div class="num-val">~3&cent; / min</div>
-        <div class="num-lbl">Twilio + Deepgram (US outbound)</div>
+        <div class="cell-k">brain</div>
+        <div class="cell-v">Your agent</div>
+        <div class="cell-s">7 MCP tools &middot; $0</div>
       </div>
       <div>
-        <div class="num-val">$0 / mo</div>
-        <div class="num-lbl">Cloudflare Workers + your own number</div>
+        <div class="cell-k">host</div>
+        <div class="cell-v">Cloudflare</div>
+        <div class="cell-s">Workers &middot; $0/mo</div>
       </div>
       <div>
-        <div class="num-val">$200</div>
-        <div class="num-lbl">Deepgram free credit (~15k minutes)</div>
+        <div class="cell-k">voice</div>
+        <div class="cell-v">Deepgram</div>
+        <div class="cell-s">~1.3&cent;/m &middot; $200 free</div>
       </div>
-    </div>
-
-    <p class="nums-note">
-      Excludes your existing AI agent subscription. Live 2-leg handoffs bill both Twilio legs (~3.6&cent;/min while you are on the line). <a href="https://github.com/ariobarin/operator/blob/main/docs/hosting.md" target="_blank" rel="noreferrer">Full breakdown</a>.
-    </p>
-  </section>
-
-  <!-- DETAILS & SAFETY -->
-  <section id="details">
-    <div class="sec-head">
-      <span class="sec-label">Details</span>
-    </div>
-
-    <div class="spec-list">
-      <div class="spec-row">
-        <div class="spec-k">Handoff</div>
-        <div class="spec-v">Calls your cell with a 1-sentence brief ("Press 1 to join" so voicemail cannot pick up), bridges both legs in a conference room, and returns control when you hang up or press <code>*</code>.</div>
-      </div>
-      <div class="spec-row">
-        <div class="spec-k">Privacy</div>
-        <div class="spec-v">No audio files are saved. Only text transcripts are stored in your Durable Object. Both sides are transcribed during handoff so your agent knows what was agreed; avoid speaking card numbers while monitored.</div>
-      </div>
-      <div class="spec-row">
-        <div class="spec-k">Guardrails</div>
-        <div class="spec-v">Bearer auth on <code>/mcp</code>, Twilio HMAC-SHA1 and Telnyx Ed25519 webhook verification, emergency/toll-fraud number blocks, and a 60-minute max duration cap.</div>
-      </div>
-      <div class="spec-row">
-        <div class="spec-k">Self-host</div>
-        <div class="spec-v">Deploy to Cloudflare Workers, Fly.io, or Docker + Cloudflare Tunnel. <a href="https://github.com/ariobarin/operator/blob/main/docs/manual-setup.md" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">Manual setup</a> or <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">source on GitHub</a>.</div>
+      <div>
+        <div class="cell-k">phone</div>
+        <div class="cell-v">Twilio</div>
+        <div class="cell-s">~1.8&cent;/m &middot; your ID</div>
       </div>
     </div>
   </section>
@@ -482,11 +346,12 @@
 
 <footer>
   <div class="col foot">
-    <span>operator &middot; MIT &middot; <a href="https://ariobarin.com" target="_blank" rel="noreferrer">ariobarin.com</a></span>
+    <span>operator &middot; MIT &middot; ~3&cent;/min US</span>
     <div class="foot-links">
       <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer">github</a>
-      <a href="https://github.com/ariobarin/operator/blob/main/docs/agent-setup.md" target="_blank" rel="noreferrer">agent setup</a>
-      <a href="https://github.com/ariobarin/operator/blob/main/docs/architecture.md" target="_blank" rel="noreferrer">architecture</a>
+      <a href="https://github.com/ariobarin/operator/blob/main/docs/agent-setup.md" target="_blank" rel="noreferrer">setup</a>
+      <a href="https://github.com/ariobarin/operator/blob/main/docs/hosting.md" target="_blank" rel="noreferrer">pricing</a>
+      <a href="https://github.com/ariobarin/operator/blob/main/docs/security.md" target="_blank" rel="noreferrer">security</a>
       <a href="/llms.txt">llms.txt</a>
     </div>
   </div>
@@ -511,27 +376,27 @@
 
   const logs = {
     airline: {
-      title: "Call log · Northwind Air · +1 800 555 0144",
+      title: "Northwind Air · +1 800 555 0144",
       rows: [
-        { t: "00:00", who: "you", cls: "you", msg: '"Call Northwind Air and rebook my cancelled flight."' },
+        { t: "00:00", who: "you", cls: "you", msg: '"Rebook my cancelled Northwind flight."' },
         { t: "00:04", who: "operator", cls: "op", mono: true, msg: 'dial("+18005550144")  ->  press_keys("2")' },
-        { t: "00:19", who: "worker", cls: "", mono: true, msg: "Hold music detected (14m 22s). Queue announcements ignored." },
-        { t: "14:41", who: "rep", cls: "", msg: '"Thanks for holding, this is Jordan. Can I confirm your name and date of birth?"' },
-        { t: "14:44", who: "operator", cls: "op", mono: true, msg: 'handoff_to_user()  ->  rings your cell ("Press 1 to join")' },
-        { t: "14:52", who: "you", cls: "you", msg: "Speaks directly with Jordan, confirms details, presses * to hand back." },
-        { t: "15:24", who: "operator", cls: "op", mono: true, msg: 'reclaim_call()  ->  logs confirmation K7Q2M9  ->  hangup()' },
+        { t: "00:19", who: "worker", cls: "", mono: true, msg: "Hold music (14m 22s). Waiting." },
+        { t: "14:41", who: "rep", cls: "", msg: '"This is Jordan. Can I confirm your name and DOB?"' },
+        { t: "14:44", who: "operator", cls: "op", mono: true, msg: 'handoff_to_user()  ->  rings your cell ("Press 1")' },
+        { t: "14:52", who: "you", cls: "you", msg: "Confirms details with Jordan, presses *." },
+        { t: "15:24", who: "operator", cls: "op", mono: true, msg: 'reclaim_call()  ->  K7Q2M9  ->  hangup()' },
       ],
     },
     dentist: {
-      title: "Call log · Harbor Dental · +1 415 555 0192",
+      title: "Harbor Dental · +1 415 555 0192",
       rows: [
-        { t: "00:00", who: "you", cls: "you", msg: '"Move my Thursday cleaning to an open slot next week."' },
+        { t: "00:00", who: "you", cls: "you", msg: '"Move my Thursday cleaning to next week."' },
         { t: "00:03", who: "operator", cls: "op", mono: true, msg: 'dial("+14155550192")  ->  press_keys("2")' },
-        { t: "00:16", who: "office", cls: "", msg: '"Hi, Harbor Dental, this is Maya. How can I help?"' },
-        { t: "00:17", who: "agent", cls: "op", mono: true, msg: 'calendar.list_events("next_week")  ->  Tue 2-5 PM open' },
-        { t: "00:19", who: "operator", cls: "op", msg: '"Hi Maya, I am an AI assistant calling for Sam to move Thursday\'s cleaning to next Tuesday afternoon."' },
-        { t: "00:28", who: "office", cls: "", msg: '"I have 2:30 PM open on Tuesday. Does that work?"' },
-        { t: "00:31", who: "operator", cls: "op", mono: true, msg: 'hangup(farewell="2:30 PM Tuesday works great. Thank you!")' },
+        { t: "00:16", who: "office", cls: "", msg: '"Harbor Dental, this is Maya."' },
+        { t: "00:17", who: "agent", cls: "op", mono: true, msg: 'calendar.list_events()  ->  Tue 2-5 PM open' },
+        { t: "00:19", who: "operator", cls: "op", msg: '"Hi Maya, calling for Sam to move Thursday to Tuesday afternoon."' },
+        { t: "00:28", who: "office", cls: "", msg: '"Tuesday at 2:30 PM works?"' },
+        { t: "00:31", who: "operator", cls: "op", mono: true, msg: 'hangup(farewell="2:30 PM Tuesday works. Thanks!")' },
       ],
     },
   };
