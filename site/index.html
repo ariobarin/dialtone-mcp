@@ -78,17 +78,17 @@
   .sec-divider::after {
     content: "+";
     position: absolute;
-    top: -11px;
+    top: 0;
     font-family: var(--mono);
     font-size: 13px;
     line-height: 1;
     color: #C4C8D1;
     background: var(--white);
-    padding: 3px 2px;
+    padding: 2px;
     pointer-events: none;
   }
-  .sec-divider::before { left: -6px; }
-  .sec-divider::after { right: -6px; }
+  .sec-divider::before { left: 0; transform: translate(-50%, -50%); }
+  .sec-divider::after { right: 0; transform: translate(50%, -50%); }
   @media (max-width: 720px) {
     .rail-wrap { padding: 0 20px; }
     .rail-frame { border-left: 0; border-right: 0; }
@@ -348,7 +348,7 @@
     width: 100%;
     height: 100%;
     display: block;
-    cursor: grab;
+    cursor: default;
   }
   .ascii-hud-tl,
   .ascii-hud-br {
@@ -718,9 +718,12 @@
 
   /* Footer */
   .site-footer {
-    padding: 36px 0 52px;
     font-size: 13.5px;
     color: var(--dark-muted);
+  }
+  .foot-inner {
+    padding-top: 36px;
+    padding-bottom: 52px;
   }
   .foot-row {
     display: flex;
@@ -896,7 +899,7 @@
             <line x1="230" y1="74" x2="230" y2="368" stroke="#E2E5EC" stroke-width="1.2" stroke-dasharray="3 4"/>
 
             <!-- Layer 3 (bottom): Twilio -->
-            <g class="disk-g" id="disk-3" data-layer="3" transform="translate(0, 276)" filter="url(#diskShadow)">
+            <g class="disk-g" id="disk-3" data-layer="3" style="transform: translateY(288px);" filter="url(#diskShadow)">
               <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtInactive)" stroke="#CFD3DC" stroke-width="1.1"/>
               <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FAFBFD" stroke="#CFD3DC" stroke-width="1.2"/>
               <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="#E4E7EE" stroke-dasharray="3 4"/>
@@ -904,7 +907,7 @@
             </g>
 
             <!-- Layer 2: Deepgram -->
-            <g class="disk-g" id="disk-2" data-layer="2" transform="translate(0, 202)" filter="url(#diskShadow)">
+            <g class="disk-g" id="disk-2" data-layer="2" style="transform: translateY(214px);" filter="url(#diskShadow)">
               <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtInactive)" stroke="#CFD3DC" stroke-width="1.1"/>
               <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FAFBFD" stroke="#CFD3DC" stroke-width="1.2"/>
               <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="#E4E7EE" stroke-dasharray="3 4"/>
@@ -912,7 +915,7 @@
             </g>
 
             <!-- Layer 1: Cloudflare -->
-            <g class="disk-g" id="disk-1" data-layer="1" transform="translate(0, 128)" filter="url(#diskShadow)">
+            <g class="disk-g" id="disk-1" data-layer="1" style="transform: translateY(140px);" filter="url(#diskShadow)">
               <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtInactive)" stroke="#CFD3DC" stroke-width="1.1"/>
               <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FAFBFD" stroke="#CFD3DC" stroke-width="1.2"/>
               <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="#E4E7EE" stroke-dasharray="3 4"/>
@@ -920,7 +923,7 @@
             </g>
 
             <!-- Layer 0 (top): Your Agent -->
-            <g class="disk-g" id="disk-0" data-layer="0" transform="translate(0, 38)" filter="url(#diskShadowAct)">
+            <g class="disk-g" id="disk-0" data-layer="0" style="transform: translateY(30px);" filter="url(#diskShadowAct)">
               <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtActive)" stroke="#E13853" stroke-width="1.2"/>
               <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FFF6F8" stroke="#E13853" stroke-width="1.35"/>
               <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="rgba(225,56,83,0.35)" stroke-dasharray="3 4"/>
@@ -1022,7 +1025,7 @@
     </section>
 
     <footer class="site-footer">
-      <div class="rail-wrap foot-row">
+      <div class="rail-wrap rail-frame foot-inner foot-row">
         <span>Operator &middot; MIT License &middot; <a href="https://ariobarin.com" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">Ario Barin</a></span>
         <div class="foot-links">
           <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer">GitHub</a>
@@ -1050,20 +1053,40 @@
   window.addEventListener("scroll", syncHeader, { passive: true });
   syncHeader();
 
-  // Copy buttons
+  // Copy buttons (with graceful fallback)
+  function copyText(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(str);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        resolve();
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
+  }
   function bindCopy(id, idle) {
     const btn = document.getElementById(id);
     btn.addEventListener("click", () => {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(PROMPT).then(() => {
-          btn.textContent = "Copied";
-          btn.classList.add("copied");
-          setTimeout(() => {
-            btn.textContent = idle;
-            btn.classList.remove("copied");
-          }, 1500);
-        }).catch(() => {});
-      }
+      copyText(PROMPT).then(() => {
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = idle;
+          btn.classList.remove("copied");
+        }, 1500);
+      }).catch(() => {});
     });
   }
   bindCopy("hero-copy", "Copy");
@@ -1088,7 +1111,7 @@
     disks.forEach((g, i) => {
       const base = [44, 128, 202, 276][i];
       const lift = i === idx ? -14 : i > idx ? 12 : 0;
-      g.setAttribute("transform", `translate(0, ${base + lift})`);
+      g.style.transform = `translateY(${base + lift}px)`;
       const isAct = i === idx;
       g.setAttribute("filter", isAct ? "url(#diskShadowAct)" : "url(#diskShadow)");
       const skirt = g.querySelector(".disk-skirt");
@@ -1236,14 +1259,14 @@
     hCtx.moveTo(24, h * 0.5); hCtx.lineTo(w - 24, h * 0.5);
     hCtx.stroke();
 
-    // Generous scale so the handset commands the hero stage
-    const scale = Math.min(w, h) * 0.48;
+    // Generous scale fitted cleanly to both narrow (1024px) and wide (1440px) hero viewports
+    const scale = Math.min(w * 0.43, h * 0.48);
     const camZ = 2.38;
 
     for (let gy = 0; gy < rows; gy++) {
-      const py = (gy * cell * 1.15 + cell * 0.58 - h * 0.46) / scale;
+      const py = (gy * cell * 1.15 + cell * 0.58 - h * 0.47) / scale;
       for (let gx = 0; gx < cols; gx++) {
-        const px = (gx * cell + cell * 0.5 - w * 0.48) / scale;
+        const px = (gx * cell + cell * 0.5 - w * 0.44) / scale;
 
         let t = 0.0;
         let hit = false;
