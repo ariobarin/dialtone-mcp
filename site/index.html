@@ -16,19 +16,19 @@
 <style>
   :root {
     --white: #FFFFFF;
-    --paper: #F7F7F5;
-    --ink: #101114;
-    --ink-2: #4E525B;
+    --paper: #F7F7F8;
+    --ink: #0F1013;
+    --ink-2: #4B4F58;
     --ink-3: #7A7F8A;
-    --line: #E6E7EA;
-    --line-strong: #CFD2D8;
+    --line: #ECEEF2;
+    --line-strong: #D4D7DF;
     --crimson: #E13853;
-    --crimson-soft: rgba(225, 56, 83, 0.1);
-    --dark: #101114;
-    --dark-2: #181A1F;
-    --dark-line: rgba(255, 255, 255, 0.11);
-    --dark-ink: #F5F5F7;
-    --dark-muted: #9A9FA9;
+    --crimson-dim: rgba(225, 56, 83, 0.12);
+    --dark: #0D0E11;
+    --dark-2: #15171C;
+    --dark-line: rgba(255, 255, 255, 0.1);
+    --dark-ink: #F5F6F8;
+    --dark-muted: #8E94A0;
     --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --max: 1180px;
@@ -55,13 +55,44 @@
     outline-offset: 2px;
   }
 
-  .wrap {
+  /* Subtle architectural page rails */
+  .rail-wrap {
     max-width: var(--max);
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 44px;
+    position: relative;
   }
+  .rail-frame {
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  .dark-band .rail-frame {
+    border-left-color: var(--dark-line);
+    border-right-color: var(--dark-line);
+  }
+  .sec-divider {
+    position: relative;
+    border-top: 1px solid var(--line);
+  }
+  .sec-divider::before,
+  .sec-divider::after {
+    content: "+";
+    position: absolute;
+    top: -11px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1;
+    color: #C4C8D1;
+    background: var(--white);
+    padding: 3px 2px;
+    pointer-events: none;
+  }
+  .sec-divider::before { left: -6px; }
+  .sec-divider::after { right: -6px; }
   @media (max-width: 720px) {
-    .wrap { padding: 0 20px; }
+    .rail-wrap { padding: 0 20px; }
+    .rail-frame { border-left: 0; border-right: 0; }
+    .sec-divider::before, .sec-divider::after { display: none; }
   }
 
   /* Header (transitions cleanly to dark on scroll) */
@@ -69,22 +100,22 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
     transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
   }
   .site-header.scrolled {
-    background: rgba(16, 17, 20, 0.94);
+    background: rgba(13, 14, 17, 0.92);
     color: var(--dark-ink);
     border-bottom-color: var(--dark-line);
   }
   .nav-inner {
     max-width: var(--max);
     margin: 0 auto;
-    padding: 0 40px;
-    height: 66px;
+    padding: 0 44px;
+    height: 64px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -102,7 +133,7 @@
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    font-size: 18px;
+    font-size: 17.5px;
     font-weight: 500;
     letter-spacing: -0.04em;
   }
@@ -114,11 +145,12 @@
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 26px;
     font-size: 14px;
     color: var(--ink-2);
   }
   .site-header.scrolled .nav-links { color: var(--dark-muted); }
+  .nav-links a { transition: color 120ms ease; }
   .nav-links a:hover { color: var(--ink); }
   .site-header.scrolled .nav-links a:hover { color: var(--dark-ink); }
   @media (max-width: 760px) {
@@ -128,20 +160,8 @@
   .nav-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
   }
-  .btn-nav-crimson {
-    background: var(--crimson);
-    color: #FFFFFF;
-    font-size: 13.5px;
-    font-weight: 500;
-    padding: 8px 15px;
-    border-radius: 6px;
-    border: 0;
-    cursor: pointer;
-    transition: opacity 140ms ease;
-  }
-  .btn-nav-crimson:hover { opacity: 0.9; }
   .btn-nav-outline {
     font-size: 13.5px;
     font-weight: 500;
@@ -149,14 +169,14 @@
     border-radius: 6px;
     border: 1px solid var(--line-strong);
     color: inherit;
-    transition: border-color 140ms ease;
+    transition: border-color 140ms ease, background 140ms ease;
   }
   .site-header.scrolled .btn-nav-outline { border-color: var(--dark-line); }
   .btn-nav-outline:hover { border-color: currentColor; }
   .btn-nav-solid {
     font-size: 13.5px;
     font-weight: 500;
-    padding: 8px 16px;
+    padding: 8px 15px;
     border-radius: 6px;
     background: var(--ink);
     color: #FFFFFF;
@@ -169,22 +189,37 @@
     color: var(--ink);
   }
   .btn-nav-solid:hover { opacity: 0.88; }
+  .btn-nav-crimson {
+    background: var(--crimson);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 15px;
+    border-radius: 6px;
+    border: 0;
+    cursor: pointer;
+    transition: opacity 140ms ease;
+  }
+  .btn-nav-crimson:hover { opacity: 0.9; }
   @media (max-width: 560px) {
     .btn-nav-outline { display: none; }
   }
 
-  /* HERO (Asymmetric 2-col with living ASCII 3D canvas) */
-  .hero {
-    padding: 56px 0 72px;
+  /* HERO (Asymmetric 2-col with raymarched 3D ASCII handset) */
+  .hero-inner {
+    padding: 64px 0 80px;
+  }
+  @media (max-width: 720px) {
+    .hero-inner { padding: 40px 0 56px; }
   }
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 515px) minmax(0, 1fr);
     align-items: center;
-    gap: 40px;
-    min-height: 540px;
+    gap: 32px;
+    min-height: 510px;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 920px) {
     .hero-grid {
       grid-template-columns: 1fr;
       min-height: 0;
@@ -193,18 +228,19 @@
   }
   h1 {
     margin: 0 0 24px;
-    font-size: clamp(42px, 5.2vw, 58px);
+    font-size: clamp(44px, 5.5vw, 64px);
     font-weight: 400;
-    line-height: 1.03;
-    letter-spacing: -0.055em;
+    line-height: 1.01;
+    letter-spacing: -0.058em;
     color: var(--ink);
   }
   .hero-lead {
     margin: 0 0 32px;
     font-size: 19px;
-    line-height: 1.52;
+    line-height: 1.54;
     letter-spacing: -0.015em;
     color: var(--ink-2);
+    max-width: 490px;
   }
   .hero-lead .u-ink {
     color: var(--ink);
@@ -227,94 +263,137 @@
     text-underline-offset: 4px;
   }
 
-  .hero-actions {
+  /* Sleek hero install prompt strip */
+  .hero-prompt {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .btn-primary {
-    appearance: none;
-    border: 0;
-    background: var(--ink);
-    color: #FFFFFF;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 12px 20px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 140ms ease;
-  }
-  .btn-primary:hover { background: #262930; }
-  .btn-primary.copied { background: var(--crimson); }
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 11px 18px;
-    border-radius: 6px;
+    align-items: stretch;
+    max-width: 515px;
+    background: var(--paper);
     border: 1px solid var(--line-strong);
-    color: var(--ink);
-    transition: border-color 140ms ease;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15, 16, 19, 0.03);
   }
-  .btn-secondary:hover { border-color: var(--ink); }
-
-  .hero-submeta {
+  .hero-prompt-code {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 13px;
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--ink-3);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow-x: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .hero-prompt-caret {
+    color: var(--crimson);
+    user-select: none;
+    font-weight: 500;
+  }
+  .hero-prompt-btn {
+    appearance: none;
+    border: 0;
+    border-left: 1px solid var(--line-strong);
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 140ms ease;
+  }
+  .hero-prompt-btn:hover { background: #262930; }
+  .hero-prompt-btn.copied { background: var(--crimson); }
+  @media (max-width: 520px) {
+    .hero-prompt { flex-direction: column; }
+    .hero-prompt-code { white-space: normal; word-break: break-word; font-size: 12px; }
+    .hero-prompt-btn { border-left: 0; border-top: 1px solid var(--line-strong); padding: 11px 16px; }
+  }
+
+  .hero-meta-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    align-items: center;
+    gap: 6px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
   }
+  .hero-meta-row .sep { color: #D4D7DF; }
+  .hero-meta-row a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+  .hero-meta-row a:hover { text-decoration-color: var(--ink); }
 
   .ascii-stage {
     position: relative;
     width: 100%;
-    height: 500px;
+    height: 490px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 920px) {
     .ascii-stage { height: 340px; }
   }
   .ascii-stage canvas {
     width: 100%;
     height: 100%;
     display: block;
+    cursor: grab;
+  }
+  .ascii-hud-tl,
+  .ascii-hud-br {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: #9DA2AE;
+    pointer-events: none;
+    user-select: none;
+  }
+  .ascii-hud-tl { top: 8px; left: 8px; }
+  .ascii-hud-br { bottom: 8px; right: 8px; display: flex; align-items: center; gap: 6px; }
+  .hud-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--crimson);
   }
 
   /* 3-COLUMN ANIMATED TECHNICAL FIGURES */
-  .figures-sec {
-    padding: 84px 0 96px;
-    border-top: 1px solid var(--line);
+  .figures-inner {
+    padding: 88px 0 96px;
   }
   h2 {
     margin: 0 0 14px;
-    font-size: clamp(32px, 4vw, 44px);
+    font-size: clamp(32px, 4.1vw, 45px);
     font-weight: 400;
-    line-height: 1.08;
-    letter-spacing: -0.045em;
+    line-height: 1.07;
+    letter-spacing: -0.048em;
     color: var(--ink);
   }
   .sec-lead {
-    margin: 0 0 44px;
+    margin: 0 0 46px;
     font-size: 17px;
     color: var(--ink-2);
     max-width: 540px;
-    line-height: 1.5;
+    line-height: 1.52;
   }
   .fig-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px;
   }
-  @media (max-width: 900px) {
-    .fig-grid { grid-template-columns: 1fr; gap: 36px; }
+  @media (max-width: 920px) {
+    .fig-grid { grid-template-columns: 1fr; gap: 40px; }
   }
   .fig-card {
     display: flex;
@@ -322,22 +401,23 @@
   }
   .fig-frame {
     position: relative;
-    height: 268px;
-    padding: 12px;
+    height: 278px;
+    padding: 11px;
     background: repeating-linear-gradient(
       -45deg,
       #FFFFFF,
       #FFFFFF 5px,
-      #ECEEF1 5px,
-      #ECEEF1 6px
+      #ECEEF2 5px,
+      #ECEEF2 6px
     );
+    border: 1px solid #F0F1F4;
     margin-bottom: 20px;
   }
   .fig-canvas-wrap {
     width: 100%;
     height: 100%;
-    background: #FAFAFA;
-    border: 1px solid #EAECEF;
+    background: #FCFCFD;
+    border: 1px solid #E4E6EC;
     position: relative;
     overflow: hidden;
   }
@@ -352,48 +432,42 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-3);
-    margin: 0 0 8px;
+    margin: 0 0 7px;
   }
   .fig-card h3 {
     margin: 0 0 8px;
     font-size: 21px;
     font-weight: 400;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.032em;
     line-height: 1.2;
   }
   .fig-card p {
     margin: 0;
     font-size: 14.5px;
     color: var(--ink-2);
-    line-height: 1.52;
+    line-height: 1.54;
     max-width: 340px;
   }
 
-  /* STACKED ISOMETRIC DISKS SECTION */
-  .layers-sec {
-    padding: 84px 0 100px;
-    border-top: 1px solid var(--line);
+  /* STACKED ISOMETRIC LAYERS SECTION */
+  .layers-inner {
+    padding: 88px 0 100px;
   }
   .layers-stage {
     position: relative;
     display: grid;
-    grid-template-columns: 270px 1fr 270px;
+    grid-template-columns: 276px 1fr 276px;
     align-items: center;
-    gap: 16px;
-    margin-top: 28px;
+    gap: 12px;
+    margin-top: 32px;
     min-height: 440px;
   }
   @media (max-width: 960px) {
     .layers-stage {
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 10px;
       min-height: 0;
     }
-    .layer-col { display: contents; }
-    .layer-btn[data-layer="0"] { order: 1; }
-    .layer-btn[data-layer="1"] { order: 2; }
-    .layer-btn[data-layer="2"] { order: 3; }
-    .layer-btn[data-layer="3"] { order: 4; }
   }
   .layer-col {
     display: flex;
@@ -402,31 +476,52 @@
   }
   @media (max-width: 960px) {
     .layer-col { display: contents; }
+    .layer-btn[data-layer="0"] { order: 1; }
+    .layer-btn[data-layer="1"] { order: 2; }
+    .layer-btn[data-layer="2"] { order: 3; }
+    .layer-btn[data-layer="3"] { order: 4; }
   }
   .layer-btn {
     appearance: none;
-    border: 0;
+    border: 1px solid transparent;
     background: transparent;
     text-align: left;
-    padding: 10px 12px;
+    padding: 14px 16px;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 140ms ease;
+    transition: background 140ms ease, border-color 140ms ease;
     color: inherit;
   }
-  .layer-btn:hover { background: var(--paper); }
+  .layer-btn:hover {
+    background: var(--paper);
+  }
+  .layer-btn.active {
+    background: #FAFAFB;
+    border-color: var(--line);
+  }
   .layer-btn.active .layer-title { color: var(--crimson); }
+  .layer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
   .layer-title {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 19px;
+    font-size: 18.5px;
     font-weight: 400;
-    letter-spacing: -0.025em;
-    margin-bottom: 6px;
+    letter-spacing: -0.028em;
     color: var(--ink);
     transition: color 140ms ease;
   }
+  .layer-idx {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .layer-btn.active .layer-idx { color: var(--crimson); }
   .layer-dot {
     width: 7px;
     height: 7px;
@@ -442,24 +537,24 @@
     line-height: 1.5;
   }
   .layer-cost {
-    margin-top: 6px;
+    margin-top: 8px;
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--ink-3);
   }
   .disks-wrap {
     width: 100%;
-    height: 410px;
+    height: 430px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   @media (max-width: 960px) {
-    .disks-wrap { height: 290px; order: -1; }
+    .disks-wrap { height: 310px; order: -1; }
   }
   .disks-wrap svg {
     width: 100%;
-    max-width: 440px;
+    max-width: 470px;
     height: 100%;
     overflow: visible;
   }
@@ -472,33 +567,48 @@
   .dark-band {
     background: var(--dark);
     color: var(--dark-ink);
+    position: relative;
+    overflow: hidden;
   }
-  .final-cta {
+  .dark-band::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 920px;
+    height: 360px;
+    background: radial-gradient(ellipse at center, rgba(225, 56, 83, 0.09) 0%, rgba(13, 14, 17, 0) 70%);
+    pointer-events: none;
+  }
+  .final-cta-inner {
     padding: 96px 0 84px;
     border-bottom: 1px dashed var(--dark-line);
+    position: relative;
   }
-  .final-cta h2 {
+  .final-cta-inner h2 {
     color: var(--dark-ink);
-    font-size: clamp(34px, 4.6vw, 50px);
-    max-width: 620px;
+    font-size: clamp(34px, 4.8vw, 52px);
+    max-width: 640px;
     margin-bottom: 28px;
   }
   .prompt-box {
     display: flex;
     align-items: stretch;
-    max-width: 680px;
+    max-width: 660px;
     background: var(--dark-2);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 8px;
     overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
   .prompt-box code {
     flex: 1;
     min-width: 0;
-    padding: 15px 16px;
+    padding: 16px 18px;
     font-family: var(--mono);
     font-size: 13.5px;
-    color: #F4F4F6;
+    color: #F4F5F7;
     overflow-x: auto;
     white-space: nowrap;
   }
@@ -515,12 +625,10 @@
     flex-shrink: 0;
     transition: background 140ms ease, color 140ms ease;
   }
-  .prompt-copy-btn:hover { background: #E7E8EC; }
+  .prompt-copy-btn:hover { background: #E7E9EE; }
   .prompt-copy-btn.copied { background: var(--crimson); color: #FFFFFF; }
   @media (max-width: 600px) {
-    .prompt-box {
-      flex-direction: column;
-    }
+    .prompt-box { flex-direction: column; }
     .prompt-box code {
       font-size: 12px;
       white-space: normal;
@@ -540,20 +648,20 @@
     color: var(--dark-muted);
   }
 
-  /* FAQ Accordion (GrayPass dark style) */
-  .faq-sec {
+  /* FAQ Accordion */
+  .faq-inner {
     padding: 76px 0 88px;
     border-bottom: 1px solid var(--dark-line);
   }
   .faq-kicker {
     font-family: var(--mono);
-    font-size: 11.5px;
-    letter-spacing: 0.09em;
+    font-size: 11px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--dark-muted);
     margin: 0 0 12px;
   }
-  .faq-sec h2 {
+  .faq-inner h2 {
     color: var(--dark-ink);
     margin-bottom: 36px;
   }
@@ -579,7 +687,9 @@
     font-size: 17px;
     font-weight: 400;
     letter-spacing: -0.015em;
+    transition: color 120ms ease;
   }
+  .faq-q:hover { color: #FFFFFF; }
   .faq-num {
     font-family: var(--mono);
     font-size: 12px;
@@ -595,7 +705,7 @@
     display: none;
     padding: 0 24px 24px 44px;
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.62;
     color: var(--dark-muted);
     max-width: 660px;
   }
@@ -603,7 +713,7 @@
 
   /* Footer */
   .site-footer {
-    padding: 40px 0 56px;
+    padding: 36px 0 52px;
     font-size: 13.5px;
     color: var(--dark-muted);
   }
@@ -652,32 +762,43 @@
 
   <!-- HERO -->
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <h1>Your agent,<br />on the line.</h1>
-        <p class="hero-lead">
-          Operator gives Claude Code, Codex, and T3 Code a real phone line from <span class="u-ink">your own number</span>. It handles phone menus, waits out <span class="u-red">hold music</span>, and <span class="u-bar">rings your cell</span> when a person needs you.
-        </p>
-        <div class="hero-actions">
-          <button class="btn-primary" id="hero-copy" type="button">Copy setup prompt</button>
-          <a class="btn-secondary" href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer">View on GitHub</a>
-        </div>
-        <div class="hero-submeta">
-          <span>MIT Open Source</span>
-          <span>$0/mo Cloudflare Workers</span>
-          <span>~3&cent;/min US</span>
-        </div>
-      </div>
+    <div class="rail-wrap rail-frame hero-inner">
+      <div class="hero-grid">
+        <div>
+          <h1>Your agent,<br />on the line.</h1>
+          <p class="hero-lead">
+            Operator gives Claude Code, Codex, and T3 Code a real phone line from <span class="u-ink">your own number</span>. It handles phone menus, waits out <span class="u-red">hold music</span>, and <span class="u-bar">rings your cell</span> when a person needs you.
+          </p>
 
-      <div class="ascii-stage" aria-label="Animated 3D ASCII acoustic sphere illustration">
-        <canvas id="ascii-hero"></canvas>
+          <div class="hero-prompt">
+            <div class="hero-prompt-code">
+              <span class="hero-prompt-caret">&gt;</span>
+              <span>Set up operator using operator.ariobarin.com/llms.txt</span>
+            </div>
+            <button class="hero-prompt-btn" id="hero-copy" type="button">Copy</button>
+          </div>
+
+          <div class="hero-meta-row">
+            <span>MIT Open Source</span>
+            <span class="sep">/</span>
+            <span>$0/mo Cloudflare Workers</span>
+            <span class="sep">/</span>
+            <span>~3&cent;/min US</span>
+          </div>
+        </div>
+
+        <div class="ascii-stage" aria-label="Interactive 3D ASCII telephone handset with live acoustic waves">
+          <span class="ascii-hud-tl">8 kHz PCMU &middot; STREAMABLE HTTP</span>
+          <canvas id="ascii-hero"></canvas>
+          <span class="ascii-hud-br"><span class="hud-dot"></span>LIVE PSTN BRIDGE</span>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- THREE LIVE TECHNICAL FIGURES -->
-  <section class="figures-sec" id="signals">
-    <div class="wrap">
+  <section id="signals">
+    <div class="rail-wrap rail-frame sec-divider figures-inner">
       <h2>Every call has a rhythm.</h2>
       <p class="sec-lead">
         Instead of spinning up a separate voice bot, Operator keeps your agent in control and handles telephony, audio classification, and call bridging cleanly underneath.
@@ -687,7 +808,7 @@
         <article class="fig-card">
           <div class="fig-frame">
             <div class="fig-canvas-wrap">
-              <canvas id="fig-dtmf" aria-label="Animated DTMF menu navigation illustration"></canvas>
+              <canvas id="fig-dtmf" aria-label="Animated DTMF menu navigation and dual-tone frequency wave"></canvas>
             </div>
           </div>
           <p class="fig-num">Capability 01</p>
@@ -698,7 +819,7 @@
         <article class="fig-card">
           <div class="fig-frame">
             <div class="fig-canvas-wrap">
-              <canvas id="fig-hold" aria-label="Animated hold music suppression illustration"></canvas>
+              <canvas id="fig-hold" aria-label="Animated spectral hold-music suppression and live human pickup detector"></canvas>
             </div>
           </div>
           <p class="fig-num">Capability 02</p>
@@ -709,7 +830,7 @@
         <article class="fig-card">
           <div class="fig-frame">
             <div class="fig-canvas-wrap">
-              <canvas id="fig-handoff" aria-label="Animated two-leg conference handoff illustration"></canvas>
+              <canvas id="fig-handoff" aria-label="Animated two-leg conference bridge and agent reclaim diagram"></canvas>
             </div>
           </div>
           <p class="fig-num">Capability 03</p>
@@ -721,72 +842,106 @@
   </section>
 
   <!-- STACKED ISOMETRIC LAYERS -->
-  <section class="layers-sec" id="stack">
-    <div class="wrap">
+  <section id="stack">
+    <div class="rail-wrap rail-frame sec-divider layers-inner">
       <h2>Your agent stays the brain.<br />Four layers run the line.</h2>
 
       <div class="layers-stage">
         <div class="layer-col">
           <button class="layer-btn active" type="button" data-layer="0">
-            <div class="layer-title"><span class="layer-dot"></span>Your agent</div>
+            <div class="layer-head">
+              <div class="layer-title"><span class="layer-dot"></span>Your agent</div>
+              <span class="layer-idx">01</span>
+            </div>
             <div class="layer-desc">Calls 7 MCP tools with full access to your files, calendar, and chat.</div>
             <div class="layer-cost">$0 extra LLM keys</div>
           </button>
           <button class="layer-btn" type="button" data-layer="2">
-            <div class="layer-title"><span class="layer-dot"></span>Deepgram</div>
+            <div class="layer-head">
+              <div class="layer-title"><span class="layer-dot"></span>Deepgram</div>
+              <span class="layer-idx">03</span>
+            </div>
             <div class="layer-desc">Turns phone audio into text (Nova-3) and replies into speech (Aura-2).</div>
-            <div class="layer-cost">~1.3&cent;/min · $200 free credit</div>
+            <div class="layer-cost">~1.3&cent;/min &middot; $200 free credit</div>
           </button>
         </div>
 
         <div class="disks-wrap">
-          <svg viewBox="0 0 420 400" role="img" aria-label="Four stacked interactive architecture layers">
+          <svg viewBox="0 0 460 420" role="img" aria-label="Four stacked interactive architecture layers">
+            <defs>
+              <filter id="diskShadow" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#101114" flood-opacity="0.06"/>
+              </filter>
+              <filter id="diskShadowAct" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#E13853" flood-opacity="0.13"/>
+              </filter>
+              <linearGradient id="skirtInactive" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#EAECEF"/>
+                <stop offset="50%" stop-color="#F7F8FA"/>
+                <stop offset="100%" stop-color="#E5E8EE"/>
+              </linearGradient>
+              <linearGradient id="skirtActive" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#F9D5DC"/>
+                <stop offset="50%" stop-color="#FFF0F3"/>
+                <stop offset="100%" stop-color="#F6C8D1"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Vertical central signal spine -->
+            <line x1="230" y1="74" x2="230" y2="368" stroke="#E2E5EC" stroke-width="1.2" stroke-dasharray="3 4"/>
+
             <!-- Layer 3 (bottom): Twilio -->
-            <g class="disk-g" id="disk-3" data-layer="3" transform="translate(0, 260)">
-              <ellipse cx="210" cy="64" rx="164" ry="56" fill="#FFFFFF" stroke="#CFD2D8" stroke-width="1.3"/>
-              <ellipse cx="210" cy="58" rx="164" ry="56" fill="#F9F9FA" stroke="#D7DAE0" stroke-width="1.3"/>
-              <ellipse cx="210" cy="58" rx="116" ry="38" fill="none" stroke="#E6E8EC" stroke-dasharray="4 4"/>
-              <text x="210" y="62" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="#7A7F8A">TWILIO / TELNYX · PSTN</text>
+            <g class="disk-g" id="disk-3" data-layer="3" transform="translate(0, 276)" filter="url(#diskShadow)">
+              <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtInactive)" stroke="#CFD3DC" stroke-width="1.1"/>
+              <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FAFBFD" stroke="#CFD3DC" stroke-width="1.2"/>
+              <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="#E4E7EE" stroke-dasharray="3 4"/>
+              <text class="disk-label" x="230" y="60" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0.06em" fill="#5B606B">04 &middot; TWILIO / TELNYX &middot; PSTN</text>
             </g>
 
             <!-- Layer 2: Deepgram -->
-            <g class="disk-g" id="disk-2" data-layer="2" transform="translate(0, 190)">
-              <ellipse cx="210" cy="64" rx="164" ry="56" fill="#FFFFFF" stroke="#CFD2D8" stroke-width="1.3"/>
-              <ellipse cx="210" cy="58" rx="164" ry="56" fill="#F9F9FA" stroke="#D7DAE0" stroke-width="1.3"/>
-              <ellipse cx="210" cy="58" rx="116" ry="38" fill="none" stroke="#E6E8EC" stroke-dasharray="4 4"/>
-              <text x="210" y="62" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="#7A7F8A">DEEPGRAM · NOVA-3 + AURA-2</text>
+            <g class="disk-g" id="disk-2" data-layer="2" transform="translate(0, 202)" filter="url(#diskShadow)">
+              <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtInactive)" stroke="#CFD3DC" stroke-width="1.1"/>
+              <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FAFBFD" stroke="#CFD3DC" stroke-width="1.2"/>
+              <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="#E4E7EE" stroke-dasharray="3 4"/>
+              <text class="disk-label" x="230" y="60" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0.06em" fill="#5B606B">03 &middot; DEEPGRAM &middot; NOVA-3 + AURA-2</text>
             </g>
 
             <!-- Layer 1: Cloudflare -->
-            <g class="disk-g" id="disk-1" data-layer="1" transform="translate(0, 120)">
-              <ellipse cx="210" cy="64" rx="164" ry="56" fill="#FFFFFF" stroke="#CFD2D8" stroke-width="1.3"/>
-              <ellipse cx="210" cy="58" rx="164" ry="56" fill="#F9F9FA" stroke="#D7DAE0" stroke-width="1.3"/>
-              <ellipse cx="210" cy="58" rx="116" ry="38" fill="none" stroke="#E6E8EC" stroke-dasharray="4 4"/>
-              <text x="210" y="62" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="#7A7F8A">CLOUDFLARE · DURABLE OBJECT</text>
+            <g class="disk-g" id="disk-1" data-layer="1" transform="translate(0, 128)" filter="url(#diskShadow)">
+              <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtInactive)" stroke="#CFD3DC" stroke-width="1.1"/>
+              <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FAFBFD" stroke="#CFD3DC" stroke-width="1.2"/>
+              <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="#E4E7EE" stroke-dasharray="3 4"/>
+              <text class="disk-label" x="230" y="60" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0.06em" fill="#5B606B">02 &middot; CLOUDFLARE &middot; DURABLE OBJECT</text>
             </g>
 
             <!-- Layer 0 (top): Your Agent -->
-            <g class="disk-g" id="disk-0" data-layer="0" transform="translate(0, 32)">
-              <ellipse cx="210" cy="64" rx="164" ry="56" fill="#FFFFFF" stroke="#E13853" stroke-width="1.4"/>
-              <ellipse cx="210" cy="58" rx="164" ry="56" fill="#FFF4F6" stroke="#E13853" stroke-width="1.4"/>
-              <ellipse cx="210" cy="58" rx="116" ry="38" fill="none" stroke="rgba(225,56,83,0.35)" stroke-dasharray="4 4"/>
-              <circle cx="210" cy="48" r="11" fill="#FFFFFF" stroke="#101114" stroke-width="1.7"/>
-              <circle cx="210" cy="48" r="3.4" fill="#E13853"/>
-              <text x="210" y="79" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="#101114">YOUR AGENT · /MCP</text>
+            <g class="disk-g" id="disk-0" data-layer="0" transform="translate(0, 38)" filter="url(#diskShadowAct)">
+              <path class="disk-skirt" d="M 64 56 L 64 70 A 166 56 0 0 0 396 70 L 396 56 Z" fill="url(#skirtActive)" stroke="#E13853" stroke-width="1.2"/>
+              <ellipse class="disk-top" cx="230" cy="56" rx="166" ry="56" fill="#FFF6F8" stroke="#E13853" stroke-width="1.35"/>
+              <ellipse class="disk-ring" cx="230" cy="56" rx="122" ry="39" fill="none" stroke="rgba(225,56,83,0.35)" stroke-dasharray="3 4"/>
+              <circle cx="230" cy="44" r="10.5" fill="#FFFFFF" stroke="#0F1013" stroke-width="1.6"/>
+              <circle cx="230" cy="44" r="3.2" fill="#E13853"/>
+              <text class="disk-label" x="230" y="75" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0.06em" fill="#0F1013">01 &middot; YOUR AGENT &middot; /MCP</text>
             </g>
           </svg>
         </div>
 
         <div class="layer-col">
           <button class="layer-btn" type="button" data-layer="1">
-            <div class="layer-title"><span class="layer-dot"></span>Cloudflare Worker</div>
+            <div class="layer-head">
+              <div class="layer-title"><span class="layer-dot"></span>Cloudflare Worker</div>
+              <span class="layer-idx">02</span>
+            </div>
             <div class="layer-desc">Hosts call state in SQLite Durable Objects and filters hold music.</div>
             <div class="layer-cost">$0/mo free plan</div>
           </button>
           <button class="layer-btn" type="button" data-layer="3">
-            <div class="layer-title"><span class="layer-dot"></span>Twilio or Telnyx</div>
+            <div class="layer-head">
+              <div class="layer-title"><span class="layer-dot"></span>Twilio or Telnyx</div>
+              <span class="layer-idx">04</span>
+            </div>
             <div class="layer-desc">Dials real numbers from your verified personal caller ID.</div>
-            <div class="layer-cost">~1.8&cent;/min · $0/mo number</div>
+            <div class="layer-cost">~1.8&cent;/min &middot; $0/mo number</div>
           </button>
         </div>
       </div>
@@ -795,8 +950,8 @@
 
   <!-- DARK REGISTER: INSTALL + FAQ + FOOTER -->
   <div class="dark-band">
-    <section class="final-cta" id="install">
-      <div class="wrap">
+    <section id="install">
+      <div class="rail-wrap rail-frame final-cta-inner">
         <h2>Give your agent a phone line.</h2>
         <div class="prompt-box">
           <code id="prompt-text">Set up operator using https://operator.ariobarin.com/llms.txt</code>
@@ -808,8 +963,8 @@
       </div>
     </section>
 
-    <section class="faq-sec" id="faq">
-      <div class="wrap">
+    <section id="faq">
+      <div class="rail-wrap rail-frame faq-inner">
         <p class="faq-kicker">Before you deploy</p>
         <h2>Frequently Asked Questions</h2>
 
@@ -862,7 +1017,7 @@
     </section>
 
     <footer class="site-footer">
-      <div class="wrap foot-row">
+      <div class="rail-wrap foot-row">
         <span>Operator &middot; MIT License &middot; <a href="https://ariobarin.com" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">Ario Barin</a></span>
         <div class="foot-links">
           <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer">GitHub</a>
@@ -885,7 +1040,7 @@
   // Header scroll polarity switch (white -> dark)
   const header = document.getElementById("site-header");
   function syncHeader() {
-    header.classList.toggle("scrolled", window.scrollY > 520);
+    header.classList.toggle("scrolled", window.scrollY > 540);
   }
   window.addEventListener("scroll", syncHeader, { passive: true });
   syncHeader();
@@ -906,7 +1061,7 @@
       }
     });
   }
-  bindCopy("hero-copy", "Copy setup prompt");
+  bindCopy("hero-copy", "Copy");
   bindCopy("bottom-copy", "Copy prompt");
 
   // FAQ accordion
@@ -922,23 +1077,26 @@
   // Stacked isometric layers interaction
   const layerBtns = document.querySelectorAll(".layer-btn");
   const disks = [0, 1, 2, 3].map((i) => document.getElementById("disk-" + i));
-  let activeLayer = 0;
 
   function setLayer(idx) {
-    activeLayer = idx;
     layerBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.layer) === idx));
     disks.forEach((g, i) => {
-      const base = [42, 122, 194, 266][i];
+      const base = [44, 128, 202, 276][i];
       const lift = i === idx ? -14 : i > idx ? 12 : 0;
       g.setAttribute("transform", `translate(0, ${base + lift})`);
-      const ellipses = g.querySelectorAll("ellipse");
-      const text = g.querySelector("text");
       const isAct = i === idx;
-      ellipses[0].setAttribute("stroke", isAct ? "#E13853" : "#CFD2D8");
-      ellipses[1].setAttribute("fill", isAct ? "#FFF4F6" : "#F9F9FA");
-      ellipses[1].setAttribute("stroke", isAct ? "#E13853" : "#D7DAE0");
-      ellipses[2].setAttribute("stroke", isAct ? "rgba(225,56,83,0.4)" : "#E6E8EC");
-      text.setAttribute("fill", isAct ? "#101114" : "#7A7F8A");
+      g.setAttribute("filter", isAct ? "url(#diskShadowAct)" : "url(#diskShadow)");
+      const skirt = g.querySelector(".disk-skirt");
+      const top = g.querySelector(".disk-top");
+      const ring = g.querySelector(".disk-ring");
+      const label = g.querySelector(".disk-label");
+      skirt.setAttribute("fill", isAct ? "url(#skirtActive)" : "url(#skirtInactive)");
+      skirt.setAttribute("stroke", isAct ? "#E13853" : "#CFD3DC");
+      top.setAttribute("fill", isAct ? "#FFF6F8" : "#FAFBFD");
+      top.setAttribute("stroke", isAct ? "#E13853" : "#CFD3DC");
+      top.setAttribute("stroke-width", isAct ? "1.35" : "1.2");
+      ring.setAttribute("stroke", isAct ? "rgba(225,56,83,0.38)" : "#E4E7EE");
+      label.setAttribute("fill", isAct ? "#0F1013" : "#5B606B");
     });
   }
   layerBtns.forEach((b) => {
@@ -951,20 +1109,6 @@
   });
   setLayer(0);
 
-  // =========================================================================
-  // 1. HERO GENERATIVE 3D ASCII ACOUSTIC TORUS/SPHERE (GrayPass-caliber craft)
-  // =========================================================================
-  const heroCanvas = document.getElementById("ascii-hero");
-  const hCtx = heroCanvas.getContext("2d");
-  let heroT = 0.6;
-  let mouseX = 0, mouseY = 0;
-
-  heroCanvas.addEventListener("mousemove", (e) => {
-    const r = heroCanvas.getBoundingClientRect();
-    mouseX = ((e.clientX - r.left) / r.width - 0.5) * 0.9;
-    mouseY = ((e.clientY - r.top) / r.height - 0.5) * 0.6;
-  });
-
   function sizeCanvas(c, ctx) {
     const r = c.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -974,84 +1118,211 @@
     return { w: r.width, h: r.height };
   }
 
+  // =========================================================================
+  // 1. HERO RAYMARCHED 3D ASCII TELEPHONE HANDSET + ACOUSTIC WAVE RINGS
+  // =========================================================================
+  const heroCanvas = document.getElementById("ascii-hero");
+  const hCtx = heroCanvas.getContext("2d");
   let hDim = sizeCanvas(heroCanvas, hCtx);
-  const chars = " .:-=+*#%@";
+  let heroT = 0;
+  let targetMX = 0, targetMY = 0, curMX = 0, curMY = 0;
+
+  heroCanvas.addEventListener("mousemove", (e) => {
+    const r = heroCanvas.getBoundingClientRect();
+    targetMX = ((e.clientX - r.left) / r.width - 0.5) * 0.65;
+    targetMY = ((e.clientY - r.top) / r.height - 0.5) * 0.45;
+  });
+  heroCanvas.addEventListener("mouseleave", () => { targetMX = 0; targetMY = 0; });
+
+  function smin(a, b, k) {
+    const h = Math.max(k - Math.abs(a - b), 0) / k;
+    return Math.min(a, b) - h * h * k * 0.25;
+  }
+
+  function sdCapsule(px, py, pz, ax, ay, az, bx, by, bz, r) {
+    const pax = px - ax, pay = py - ay, paz = pz - az;
+    const bax = bx - ax, bay = by - ay, baz = bz - az;
+    const h = Math.max(0, Math.min(1, (pax * bax + pay * bay + paz * baz) / (bax * bax + bay * bay + baz * baz)));
+    const dx = pax - bax * h, dy = pay - bay * h, dz = paz - baz * h;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
+  }
+
+  // Sculptural classic telephone handset SDF (bold curved bridge + two deep flared receiver bells)
+  function sdHandset(x, y, z) {
+    // 1. Sleek curved handle arch spanning x in [-0.74, +0.74], top crown around y = +0.36
+    const ay = y + 0.92;
+    const ang = Math.atan2(x, ay);
+    const ca = Math.max(-0.58, Math.min(0.58, ang));
+    const cx = Math.sin(ca) * 1.28;
+    const cy = Math.cos(ca) * 1.28 - 0.92;
+    const dHandle = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy) + (z * 1.12) * (z * 1.12)) - 0.14;
+
+    // 2. Left & right receiver bells (symmetric in X)
+    const ax = Math.abs(x);
+    // Angled shoulder curving downward-outward from the arch into the receiver bell
+    const dNeck = sdCapsule(ax, y, z, 0.70, 0.14, 0, 0.88, -0.26, 0, 0.16);
+    // Bold flared acoustic bell (wide round drum)
+    const ex = (ax - 0.90) / 0.36;
+    const ey = (y + 0.33) / 0.25;
+    const ez = z / 0.34;
+    const dCupBall = (Math.sqrt(ex * ex + ey * ey + ez * ez) - 1.0) * 0.26;
+    // Crisp flat acoustic speaker face angled slightly inward/downward
+    const dFace = -(y + 0.49) - (ax - 0.90) * 0.18;
+    const dCup = Math.max(dCupBall, dFace);
+
+    const dBell = smin(dNeck, dCup, 0.12);
+    return smin(dHandle, dBell, 0.14);
+  }
+
+  function calcNormal(x, y, z) {
+    const e = 0.008;
+    const nx = sdHandset(x + e, y, z) - sdHandset(x - e, y, z);
+    const ny = sdHandset(x, y + e, z) - sdHandset(x, y - e, z);
+    const nz = sdHandset(x, y, z + e) - sdHandset(x, y, z - e);
+    const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    return [nx / len, ny / len, nz / len];
+  }
+
+  const ramp = " .,:;-=+*#%@";
 
   function drawHeroAscii() {
     const { w, h } = hDim;
     hCtx.clearRect(0, 0, w, h);
-    const cell = w < 420 ? 9 : 11;
+
+    curMX += (targetMX - curMX) * 0.08;
+    curMY += (targetMY - curMY) * 0.08;
+
+    const cell = w < 420 ? 8.5 : 9.5;
     const cols = Math.floor(w / cell);
     const rows = Math.floor(h / (cell * 1.15));
-    const cx = cols / 2;
-    const cy = rows / 2;
-    const radius = Math.min(cols, rows * 1.15) * 0.41;
+
+    // Gentle sculptural tilt + continuous subtle yaw oscillation + mouse parallax
+    const rotY = -0.26 + Math.sin(heroT * 0.55) * 0.26 + curMX;
+    const rotX = 0.18 + curMY;
+    const rotZ = -0.44; // iconic diagonal telephone receiver posture
+
+    const cy = Math.cos(rotY), sy = Math.sin(rotY);
+    const cx = Math.cos(rotX), sx = Math.sin(rotX);
+    const cz = Math.cos(rotZ), sz = Math.sin(rotZ);
+
+    function toLocal(vx, vy, vz) {
+      const x1 = vx * cz + vy * sz;
+      const y1 = -vx * sz + vy * cz;
+      const z1 = vz;
+      const y2 = y1 * cx + z1 * sx;
+      const z2 = -y1 * sx + z1 * cx;
+      const x2 = x1;
+      return [
+        x2 * cy - z2 * sy,
+        y2,
+        x2 * sy + z2 * cy
+      ];
+    }
 
     hCtx.font = `500 ${cell}px "Geist Mono", ui-monospace, monospace`;
     hCtx.textAlign = "center";
     hCtx.textBaseline = "middle";
 
+    // Subtle faint architectural crosshairs behind sculpture
+    hCtx.strokeStyle = "rgba(15, 16, 19, 0.045)";
+    hCtx.lineWidth = 1;
+    hCtx.beginPath();
+    hCtx.moveTo(w * 0.5, 24); hCtx.lineTo(w * 0.5, h - 24);
+    hCtx.moveTo(24, h * 0.5); hCtx.lineTo(w - 24, h * 0.5);
+    hCtx.stroke();
+
+    // Generous scale so the handset commands the hero stage
+    const scale = Math.min(w, h) * 0.48;
+    const camZ = 2.38;
+
     for (let gy = 0; gy < rows; gy++) {
+      const py = (gy * cell * 1.15 + cell * 0.58 - h * 0.46) / scale;
       for (let gx = 0; gx < cols; gx++) {
-        const dx = (gx - cx) / radius;
-        const dy = ((gy - cy) * 1.15) / radius;
-        const r2 = dx * dx + dy * dy;
+        const px = (gx * cell + cell * 0.5 - w * 0.48) / scale;
 
-        // Organic acoustic sphere with concentric soundwave ripples + subtle stem
-        const angle = Math.atan2(dy, dx);
-        const dist = Math.sqrt(r2);
-        const ripple =
-          0.075 * Math.sin(dist * 9.5 - heroT * 2.3) +
-          0.045 * Math.cos(angle * 3 + heroT * 1.1);
-        const effectiveR = 1.0 + ripple;
+        let t = 0.0;
+        let hit = false;
+        let hx = 0, hy = 0, hz = 0;
+        const rdx = px * 0.58, rdy = -py * 0.58, rdz = -1.0;
+        const rlen = Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);
+        const ux = rdx / rlen, uy = rdy / rlen, uz = rdz / rlen;
 
-        // Concentric outer acoustic echo rings
-        const ring1 = Math.abs(dist - (1.22 + 0.03 * Math.sin(heroT * 1.6)));
-        const isRing = ring1 < 0.028 && Math.sin(angle * 6 + heroT) > -0.2;
-
-        if (dist > effectiveR && !isRing) continue;
-
-        if (isRing) {
-          hCtx.fillStyle = "rgba(225, 56, 83, 0.36)";
-          hCtx.fillText("+", gx * cell + cell * 0.5, gy * cell * 1.15 + cell * 0.6);
-          continue;
+        for (let step = 0; step < 28; step++) {
+          const wx = ux * t;
+          const wy = uy * t;
+          const wz = camZ + uz * t;
+          const [lx, ly, lz] = toLocal(wx, wy, wz);
+          const d = sdHandset(lx, ly, lz);
+          if (d < 0.012) {
+            hit = true;
+            hx = lx; hy = ly; hz = lz;
+            break;
+          }
+          t += d * 0.88;
+          if (t > 4.6) break;
         }
 
-        const z = Math.sqrt(Math.max(0, effectiveR * effectiveR - r2));
-        // Rotate lighting + acoustic bands
-        const rotX = dx * Math.cos(heroT * 0.45 + mouseX) - z * Math.sin(heroT * 0.45 + mouseX);
-        const rotY = dy * Math.cos(mouseY) - z * Math.sin(mouseY);
-        const waveBand = Math.sin(rotX * 8.5 + rotY * 3.0 - heroT * 2.4);
-        const light = Math.max(0, Math.min(1, 0.45 + 0.42 * (rotX * 0.55 - rotY * 0.4 + z * 0.7) + 0.18 * waveBand));
+        const drawX = gx * cell + cell * 0.5;
+        const drawY = gy * cell * 1.15 + cell * 0.58;
 
-        const idx = Math.max(1, Math.min(chars.length - 1, Math.floor(light * (chars.length - 1))));
-        const ch = chars[idx];
+        if (hit) {
+          const [nx, ny, nz] = calcNormal(hx, hy, hz);
+          const diff = Math.max(0, nx * -0.42 + ny * 0.58 + nz * 0.68);
+          const spec = Math.pow(Math.max(0, nx * -0.22 + ny * 0.42 + nz * 0.88), 10);
+          const rim = Math.pow(1 - Math.max(0, nz), 2.2);
+          const lum = Math.min(1, 0.22 + diff * 0.68 + spec * 0.35 + rim * 0.16);
+          const ch = ramp[Math.max(2, Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1))))];
 
-        // Dual-tone shading: crisp charcoal core + crimson acoustic crest bands
-        const isCrimson = waveBand > 0.16 || dist > 0.78;
-        if (isCrimson) {
-          const alpha = 0.52 + light * 0.48;
-          hCtx.fillStyle = `rgba(225, 56, 83, ${alpha.toFixed(2)})`;
+          // Crimson highlights on acoustic speaker grilles & live rim pulse
+          const isGrille = hy < -0.30 && Math.abs(hx) > 0.52;
+          const isVoicePulse = rim > 0.52 && Math.sin(hx * 4.5 - heroT * 2.8) > 0.15;
+
+          if (isGrille || isVoicePulse) {
+            hCtx.fillStyle = `rgba(225, 56, 83, ${(0.70 + lum * 0.30).toFixed(2)})`;
+          } else {
+            hCtx.fillStyle = `rgba(15, 16, 19, ${(0.42 + lum * 0.58).toFixed(2)})`;
+          }
+          hCtx.fillText(ch, drawX, drawY);
         } else {
-          const alpha = 0.36 + light * 0.64;
-          hCtx.fillStyle = `rgba(16, 17, 20, ${alpha.toFixed(2)})`;
+          // 3 crisp pulsing crimson ASCII signal arcs radiating up-right from the handset
+          const ox = px - 0.08;
+          const oy = py + 0.08;
+          const dist = Math.sqrt(ox * ox + oy * oy);
+          const ang = Math.atan2(oy, ox);
+          // Up-right sector: -1.35 rad (~-77 deg) to +0.25 rad (~+14 deg) in screen coords (+Y down)
+          if (ang > -1.35 && ang < 0.25 && dist > 0.44 && dist < 1.12) {
+            const drift = (heroT * 0.14) % 0.22;
+            const ring1 = Math.abs(dist - (0.52 + drift));
+            const ring2 = Math.abs(dist - (0.74 + drift));
+            const ring3 = Math.abs(dist - (0.96 + drift));
+            const dRing = Math.min(ring1, ring2, ring3);
+            if (dRing < 0.036) {
+              const angEnv = Math.sin(((ang + 1.35) / 1.60) * Math.PI);
+              const distFade = Math.max(0, 1 - (dist - 0.44) / 0.78);
+              const alpha = angEnv * distFade * 0.95;
+              if (alpha > 0.16) {
+                hCtx.fillStyle = `rgba(225, 56, 83, ${alpha.toFixed(2)})`;
+                const glyph = dRing < 0.015 ? (alpha > 0.55 ? "#" : "+") : (alpha > 0.45 ? "+" : ":");
+                hCtx.fillText(glyph, drawX, drawY);
+              }
+            }
+          }
         }
-        hCtx.fillText(ch, gx * cell + cell * 0.5, gy * cell * 1.15 + cell * 0.6);
       }
     }
   }
 
   // =========================================================================
-  // 2. FIGURE 01: DTMF FREQUENCY GRID + MENU PRESS
+  // 2. FIGURE 01: DTMF FREQUENCY MATRIX + DUAL-TONE OSCILLOSCOPE WAVE
   // =========================================================================
   const f1 = document.getElementById("fig-dtmf");
   const c1 = f1.getContext("2d");
   let d1 = sizeCanvas(f1, c1);
   const dtmfSeq = [
-    { key: "1", row: 0, col: 0, hz: "697 + 1209 Hz" },
-    { key: "2", row: 0, col: 1, hz: "697 + 1336 Hz" },
-    { key: "4", row: 1, col: 0, hz: "770 + 1209 Hz" },
-    { key: "#", row: 3, col: 2, hz: "941 + 1477 Hz" },
+    { key: "1", row: 0, col: 0, fLow: 697, fHigh: 1209 },
+    { key: "2", row: 0, col: 1, fLow: 697, fHigh: 1336 },
+    { key: "4", row: 1, col: 0, fLow: 770, fHigh: 1209 },
+    { key: "#", row: 3, col: 2, fLow: 941, fHigh: 1477 },
   ];
   const padKeys = [["1","2","3"],["4","5","6"],["7","8","9"],["*","0","#"]];
 
@@ -1059,69 +1330,87 @@
     const { w, h } = d1;
     c1.clearRect(0, 0, w, h);
 
-    // Subtle perspective grid lines
-    c1.strokeStyle = "#E6E8EC";
+    // Precision grid
+    c1.strokeStyle = "#ECEEF2";
     c1.lineWidth = 1;
-    for (let x = 24; x < w; x += 28) {
-      c1.beginPath(); c1.moveTo(x, 16); c1.lineTo(x, h - 16); c1.stroke();
+    for (let x = 22; x < w; x += 26) {
+      c1.beginPath(); c1.moveTo(x, 12); c1.lineTo(x, h - 12); c1.stroke();
     }
-    for (let y = 20; y < h; y += 28) {
-      c1.beginPath(); c1.moveTo(16, y); c1.lineTo(w - 16, y); c1.stroke();
+    for (let y = 18; y < h; y += 26) {
+      c1.beginPath(); c1.moveTo(12, y); c1.lineTo(w - 12, y); c1.stroke();
     }
 
-    const active = dtmfSeq[Math.floor(t * 0.55) % dtmfSeq.length];
-    const kx = w * 0.5 - 64;
-    const ky = h * 0.5 - 76;
-    const kw = 38, kh = 32, gap = 6;
+    const active = dtmfSeq[Math.floor(t * 0.45) % dtmfSeq.length];
+    const kw = 36, kh = 28, gap = 6;
+    const gridW = kw * 3 + gap * 2;
+    const kx = (w - gridW) * 0.5;
+    const ky = 46;
 
-    // Crosshair signal lines for active key
+    // Crosshair alignment guides through active key
     const ax = kx + active.col * (kw + gap) + kw / 2;
     const ay = ky + active.row * (kh + gap) + kh / 2;
-    c1.strokeStyle = "rgba(225, 56, 83, 0.45)";
-    c1.beginPath(); c1.moveTo(16, ay); c1.lineTo(w - 16, ay); c1.stroke();
-    c1.beginPath(); c1.moveTo(ax, 16); c1.lineTo(ax, h - 16); c1.stroke();
+    c1.strokeStyle = "rgba(225, 56, 83, 0.38)";
+    c1.setLineDash([2, 3]);
+    c1.beginPath(); c1.moveTo(14, ay); c1.lineTo(w - 14, ay); c1.stroke();
+    c1.beginPath(); c1.moveTo(ax, 38); c1.lineTo(ax, h - 60); c1.stroke();
+    c1.setLineDash([]);
 
+    // Keys
     for (let r = 0; r < 4; r++) {
       for (let col = 0; col < 3; col++) {
         const x = kx + col * (kw + gap);
         const y = ky + r * (kh + gap);
         const on = r === active.row && col === active.col;
         c1.fillStyle = on ? "#E13853" : "#FFFFFF";
-        c1.strokeStyle = on ? "#E13853" : "#D4D7DD";
+        c1.strokeStyle = on ? "#E13853" : "#D6D9E1";
         c1.lineWidth = 1;
         c1.beginPath();
         c1.roundRect(x, y, kw, kh, 4);
         c1.fill();
         c1.stroke();
-        c1.fillStyle = on ? "#FFFFFF" : "#101114";
-        c1.font = '500 12px "Geist Mono", monospace';
+        c1.fillStyle = on ? "#FFFFFF" : "#0F1013";
+        c1.font = '500 11.5px "Geist Mono", monospace';
         c1.textAlign = "center";
         c1.textBaseline = "middle";
-        c1.fillText(padKeys[r][col], x + kw / 2, y + kh / 2);
+        c1.fillText(padKeys[r][col], x + kw / 2, y + kh / 2 + 0.5);
       }
     }
 
-    // Callout pill top-left
+    // Top telemetry bar
     c1.fillStyle = "#FFFFFF";
     c1.strokeStyle = "#E13853";
-    c1.beginPath(); c1.roundRect(14, 14, 118, 24, 4); c1.fill(); c1.stroke();
+    c1.beginPath(); c1.roundRect(14, 12, 124, 22, 4); c1.fill(); c1.stroke();
     c1.fillStyle = "#E13853";
-    c1.fillRect(22, 23, 5, 5);
-    c1.fillStyle = "#101114";
-    c1.font = '400 10.5px "Geist Mono", monospace';
+    c1.beginPath(); c1.arc(24, 23, 2.5, 0, Math.PI * 2); c1.fill();
+    c1.fillStyle = "#0F1013";
+    c1.font = '400 10px "Geist Mono", monospace';
     c1.textAlign = "left";
-    c1.fillText(active.hz, 33, 26.5);
+    c1.textBaseline = "middle";
+    c1.fillText(`${active.fLow} + ${active.fHigh} Hz`, 32, 23.5);
 
-    // Bottom right callout
-    c1.fillStyle = "#FFFFFF";
-    c1.strokeStyle = "#D4D7DD";
-    c1.beginPath(); c1.roundRect(w - 108, h - 36, 94, 22, 4); c1.fill(); c1.stroke();
-    c1.fillStyle = "#4E525B";
-    c1.fillText('press("' + active.key + '")', w - 98, h - 24.5);
+    c1.textAlign = "right";
+    c1.fillStyle = "#7A7F8A";
+    c1.fillText(`press("${active.key}")`, w - 16, 23.5);
+
+    // Bottom live dual-tone sine oscilloscope strip
+    const oscY = h - 30;
+    c1.strokeStyle = "#E2E5EC";
+    c1.beginPath(); c1.moveTo(14, oscY); c1.lineTo(w - 14, oscY); c1.stroke();
+
+    c1.strokeStyle = "#E13853";
+    c1.lineWidth = 1.4;
+    c1.beginPath();
+    for (let x = 16; x <= w - 16; x += 2) {
+      const u = (x - 16) / (w - 32);
+      const env = Math.sin(u * Math.PI);
+      const y = oscY + (Math.sin(u * active.fLow * 0.045 + t * 7) * 0.55 + Math.sin(u * active.fHigh * 0.045 - t * 9) * 0.45) * 14 * env;
+      if (x === 16) c1.moveTo(x, y); else c1.lineTo(x, y);
+    }
+    c1.stroke();
   }
 
   // =========================================================================
-  // 3. FIGURE 02: HOLD-MUSIC SPECTRAL GATE -> LIVE PICKUP
+  // 3. FIGURE 02: 64-BAR CENTERED AUDIO SPECTROGRAM + LIVE HOLD GATE
   // =========================================================================
   const f2 = document.getElementById("fig-hold");
   const c2 = f2.getContext("2d");
@@ -1131,143 +1420,197 @@
     const { w, h } = d2;
     c2.clearRect(0, 0, w, h);
 
-    // Outer technical frame + faint vertical grid
-    c2.strokeStyle = "#EAECF0";
+    // Subtle oscilloscope ticks
+    const midY = h * 0.51;
+    c2.strokeStyle = "#ECEDF1";
     c2.lineWidth = 1;
-    for (let x = 36; x < w - 24; x += 28) {
-      c2.beginPath(); c2.moveTo(x, 22); c2.lineTo(x, h - 54); c2.stroke();
+    for (let x = 24; x < w - 16; x += 28) {
+      c2.beginPath(); c2.moveTo(x, 40); c2.lineTo(x, h - 42); c2.stroke();
     }
-    c2.strokeStyle = "#E2E5EB";
-    c2.strokeRect(18, 22, w - 36, h - 76);
+    c2.strokeStyle = "#E2E5EC";
+    c2.beginPath(); c2.moveTo(14, midY); c2.lineTo(w - 14, midY); c2.stroke();
 
-    const bars = 28;
-    const innerW = w - 58;
-    const startX = 29;
-    const baseY = h - 62;
-    const barW = Math.max(4, innerW / bars - 3.5);
-    // Oscillate split point cleanly around ~66% so both hold gate & pickup spike are vivid
-    const wakeIdx = Math.floor(bars * (0.62 + 0.06 * Math.sin(t * 0.9)));
-    const splitX = startX + (wakeIdx / bars) * innerW - 3;
+    const bars = 56;
+    const innerW = w - 34;
+    const startX = 17;
+    const step = innerW / bars;
+    const barW = Math.max(2, step - 2.2);
+    const wakeIdx = Math.floor(bars * (0.60 + 0.05 * Math.sin(t * 0.7)));
+    const splitX = startX + wakeIdx * step - 1.5;
 
-    // Subtle crimson highlight zone on the live pickup side
-    c2.fillStyle = "rgba(225, 56, 83, 0.05)";
-    c2.fillRect(splitX, 23, (w - 19) - splitX, h - 78);
+    // Crimson active pickup zone tint
+    c2.fillStyle = "rgba(225, 56, 83, 0.055)";
+    c2.fillRect(splitX, 40, (w - 15) - splitX, h - 82);
 
+    // Centered symmetrical voice/hold waveform bars
     for (let i = 0; i < bars; i++) {
-      const x = startX + (i / bars) * innerW;
+      const x = startX + i * step;
       const isHuman = i >= wakeIdx;
-      const bh = isHuman
-        ? 54 + Math.abs(Math.sin(i * 1.45 + t * 3.8)) * 68
-        : 16 + Math.abs(Math.sin(i * 0.65 + t * 1.5)) * 16;
-      c2.fillStyle = isHuman ? "#E13853" : "#C4C9D2";
-      c2.fillRect(x, baseY - bh, barW, bh);
+      let amp;
+      if (isHuman) {
+        const localU = (i - wakeIdx) / (bars - wakeIdx);
+        const burst = Math.sin(localU * Math.PI * 0.92 + 0.15);
+        amp = (18 + Math.abs(Math.sin(i * 1.15 + t * 4.5) * Math.cos(i * 0.5 - t * 2.1)) * 56) * burst;
+      } else {
+        // Periodic low-amplitude hold music loop
+        amp = 8 + Math.abs(Math.sin(i * 0.35 + t * 1.4)) * 13;
+      }
+      c2.fillStyle = isHuman ? "#E13853" : "#C5C9D3";
+      c2.fillRect(x, midY - amp, barW, amp * 2);
     }
 
-    // VAD threshold hairline + trigger line
-    c2.strokeStyle = "rgba(16, 17, 20, 0.28)";
+    // VAD threshold guides (top & bottom) + vertical wake cursor
+    c2.strokeStyle = "rgba(15, 16, 19, 0.22)";
+    c2.setLineDash([2, 3]);
+    c2.beginPath();
+    c2.moveTo(14, midY - 26); c2.lineTo(w - 14, midY - 26);
+    c2.moveTo(14, midY + 26); c2.lineTo(w - 14, midY + 26);
+    c2.stroke();
+
+    c2.strokeStyle = "#E13853";
+    c2.lineWidth = 1.2;
     c2.setLineDash([3, 3]);
-    c2.beginPath(); c2.moveTo(22, baseY - 40); c2.lineTo(w - 22, baseY - 40); c2.stroke();
-    c2.strokeStyle = "rgba(225, 56, 83, 0.55)";
-    c2.beginPath(); c2.moveTo(splitX, 22); c2.lineTo(splitX, h - 54); c2.stroke();
+    c2.beginPath(); c2.moveTo(splitX, 40); c2.lineTo(splitX, h - 42); c2.stroke();
     c2.setLineDash([]);
 
-    // Top pills
+    // Trigger dot on split line
+    c2.fillStyle = "#E13853";
+    c2.beginPath(); c2.arc(splitX, midY, 3.5, 0, Math.PI * 2); c2.fill();
+
+    // Header labels
     c2.font = '400 10px "Geist Mono", monospace';
     c2.textBaseline = "middle";
-    c2.fillStyle = "#7A7F8A";
     c2.textAlign = "left";
-    c2.fillText("HOLD MUSIC (MUTED)", 28, 36);
+    c2.fillStyle = "#7A7F8A";
+    c2.fillText("HOLD LOOP · 0 TOKENS", 16, 23);
 
     c2.fillStyle = "#FFFFFF";
     c2.strokeStyle = "#E13853";
-    c2.beginPath(); c2.roundRect(w - 114, 27, 88, 20, 4); c2.fill(); c2.stroke();
+    c2.beginPath(); c2.roundRect(w - 102, 12, 88, 21, 4); c2.fill(); c2.stroke();
     c2.fillStyle = "#E13853";
     c2.textAlign = "center";
-    c2.fillText("WAKE AGENT", w - 70, 37.5);
+    c2.fillText("WAKE AGENT", w - 58, 23);
 
     // Bottom readout
-    c2.font = '400 10.5px "Geist Mono", monospace';
     c2.textAlign = "left";
-    c2.fillStyle = "#101114";
-    c2.fillText("VAD GATE -> HUMAN DETECTED", 18, h - 22);
+    c2.fillStyle = "#0F1013";
+    c2.fillText("VAD GATE -> LIVE VOICE DETECTED", 16, h - 20);
   }
 
   // =========================================================================
-  // 4. FIGURE 03: TWO-LEG CONFERENCE BRIDGE -> RECLAIM
+  // 4. FIGURE 03: ANIMATED TWO-LEG CONFERENCE BRIDGE + MOVING SIGNAL PACKETS
   // =========================================================================
   const f3 = document.getElementById("fig-handoff");
   const c3 = f3.getContext("2d");
   let d3 = sizeCanvas(f3, c3);
 
+  function quadPt(x0, y0, cx, cy, x1, y1, u) {
+    const inv = 1 - u;
+    return [
+      inv * inv * x0 + 2 * inv * u * cx + u * u * x1,
+      inv * inv * y0 + 2 * inv * u * cy + u * u * y1
+    ];
+  }
+
   function drawFig3(t) {
     const { w, h } = d3;
     c3.clearRect(0, 0, w, h);
 
-    // Subtle concentric conference grid
-    const cx = w * 0.5, cy = h * 0.46;
-    c3.strokeStyle = "#E8EAEE";
+    const cx = w * 0.52, cy = h * 0.46;
+
+    // Subtle polar conference radar rings
+    c3.strokeStyle = "#ECEEF2";
     c3.lineWidth = 1;
-    for (const r of [34, 60, 86]) {
+    for (const r of [34, 62, 90]) {
       c3.beginPath(); c3.arc(cx, cy, r, 0, Math.PI * 2); c3.stroke();
     }
 
-    const phase = ((t + 3.8) * 0.32) % 3; // 0-1 screening, 1-2 bridged (initial frame), 2-3 reclaimed
+    const phase = ((t + 4.1) * 0.28) % 3; // 0-1 screening, 1-2 bridged (starts here), 2-3 reclaimed
     const bridged = phase >= 1 && phase < 2;
     const reclaimed = phase >= 2;
 
-    // Leg 1 (callee, top-left -> center)
-    c3.strokeStyle = "#101114";
+    const p1x = 24, p1y = 52;
+    const p2x = 24, p2y = h - 62;
+    const p3x = w - 24, p3y = cy;
+
+    // Leg 1: Callee -> Conference
+    c3.strokeStyle = "#0F1013";
     c3.lineWidth = 1.6;
     c3.beginPath();
-    c3.moveTo(26, 48);
-    c3.quadraticCurveTo(cx * 0.6, 48, cx, cy);
+    c3.moveTo(p1x, p1y);
+    c3.quadraticCurveTo(cx * 0.62, p1y, cx, cy);
     c3.stroke();
 
-    // Leg 2 (your cell, bottom-left -> center)
-    c3.strokeStyle = bridged ? "#E13853" : "#B8BDC7";
+    // Leg 2: Your cell -> Conference
+    c3.strokeStyle = bridged ? "#E13853" : "#C4C8D2";
     c3.lineWidth = bridged ? 2 : 1.3;
     if (!bridged) c3.setLineDash([4, 4]);
     c3.beginPath();
-    c3.moveTo(26, h - 62);
-    c3.quadraticCurveTo(cx * 0.6, h - 62, cx, cy);
+    c3.moveTo(p2x, p2y);
+    c3.quadraticCurveTo(cx * 0.62, p2y, cx, cy);
     c3.stroke();
     c3.setLineDash([]);
 
-    // Agent monitor line (center -> right)
-    c3.strokeStyle = reclaimed ? "#E13853" : "#101114";
-    c3.lineWidth = reclaimed ? 2 : 1.4;
+    // Agent monitor/control line
+    c3.strokeStyle = reclaimed ? "#E13853" : "#0F1013";
+    c3.lineWidth = reclaimed ? 2 : 1.35;
     if (bridged) c3.setLineDash([3, 3]);
     c3.beginPath();
     c3.moveTo(cx, cy);
-    c3.lineTo(w - 28, cy);
+    c3.lineTo(p3x, p3y);
     c3.stroke();
     c3.setLineDash([]);
 
+    // Traveling live audio packets along active legs
+    const u1 = (t * 0.75) % 1;
+    const u2 = ((t * 0.75) + 0.5) % 1;
+    const [bx1, by1] = quadPt(p1x, p1y, cx * 0.62, p1y, cx, cy, u1);
+    c3.fillStyle = "#0F1013";
+    c3.beginPath(); c3.arc(bx1, by1, 3, 0, Math.PI * 2); c3.fill();
+
+    if (bridged) {
+      const [bx2, by2] = quadPt(cx, cy, cx * 0.62, p2y, p2x, p2y, u2);
+      c3.fillStyle = "#E13853";
+      c3.beginPath(); c3.arc(bx2, by2, 3.2, 0, Math.PI * 2); c3.fill();
+    } else if (reclaimed) {
+      const ax = cx + (p3x - cx) * u2;
+      c3.fillStyle = "#E13853";
+      c3.beginPath(); c3.arc(ax, cy, 3.2, 0, Math.PI * 2); c3.fill();
+    }
+
+    // Endpoint node dots
+    for (const [nx, ny, col] of [[p1x, p1y, "#0F1013"], [p2x, p2y, bridged ? "#E13853" : "#9DA2AE"], [p3x, p3y, reclaimed ? "#E13853" : "#0F1013"]]) {
+      c3.fillStyle = "#FFFFFF";
+      c3.strokeStyle = col;
+      c3.lineWidth = 1.6;
+      c3.beginPath(); c3.arc(nx, ny, 4, 0, Math.PI * 2); c3.fill(); c3.stroke();
+    }
+
     // Center conference node
-    c3.fillStyle = bridged ? "#FFF1F3" : "#FFFFFF";
-    c3.strokeStyle = bridged ? "#E13853" : "#101114";
+    c3.fillStyle = bridged ? "#FFF3F5" : "#FFFFFF";
+    c3.strokeStyle = bridged ? "#E13853" : "#0F1013";
     c3.lineWidth = 1.5;
-    c3.beginPath(); c3.arc(cx, cy, 22, 0, Math.PI * 2); c3.fill(); c3.stroke();
-    c3.fillStyle = bridged ? "#E13853" : "#101114";
-    c3.font = '500 11px "Geist Mono", monospace';
+    c3.beginPath(); c3.arc(cx, cy, 23, 0, Math.PI * 2); c3.fill(); c3.stroke();
+    c3.fillStyle = bridged ? "#E13853" : "#0F1013";
+    c3.font = '500 10.5px "Geist Mono", monospace';
     c3.textAlign = "center";
     c3.textBaseline = "middle";
-    c3.fillText(bridged ? "CONF" : reclaimed ? "AGENT" : "RING", cx, cy);
+    c3.fillText(bridged ? "CONF" : reclaimed ? "AGENT" : "RING", cx, cy + 0.5);
 
     // Endpoint labels
     c3.font = '400 10px "Geist Mono", monospace';
-    c3.fillStyle = "#4E525B";
+    c3.fillStyle = "#4B4F58";
     c3.textAlign = "left";
-    c3.fillText("Callee", 22, 34);
-    c3.fillText("Your cell", 22, h - 46);
+    c3.fillText("Callee", 18, 34);
+    c3.fillText("Your cell", 18, h - 44);
     c3.textAlign = "right";
-    c3.fillText("Agent", w - 22, cy - 12);
+    c3.fillText("Agent", w - 18, cy - 14);
 
-    // Bottom phase pill
+    // Bottom status readout
     c3.textAlign = "left";
-    c3.fillStyle = bridged ? "#E13853" : "#4E525B";
+    c3.fillStyle = bridged ? "#E13853" : "#4B4F58";
     const label = bridged ? "PRESS 1 -> 2 LEGS BRIDGED" : reclaimed ? "PRESS * -> AGENT RECLAIMED" : "SCREENING -> RINGING CELL";
-    c3.fillText(label, 20, h - 18);
+    c3.fillText(label, 18, h - 18);
   }
 
   window.addEventListener("resize", () => {
@@ -1277,9 +1620,9 @@
     d3 = sizeCanvas(f3, c3);
     if (reduced) {
       drawHeroAscii();
-      drawFig1(1.8);
-      drawFig2(1.8);
-      drawFig3(4.2);
+      drawFig1(0.4);
+      drawFig2(0.8);
+      drawFig3(0.4);
     }
   });
 
