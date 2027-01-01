@@ -97,7 +97,7 @@ export class WorkerdServer {
   ) {}
 
   static async create(vars: Record<string, string>): Promise<WorkerdServer> {
-    const dir = await mkdtemp(path.join(tmpdir(), "dailr-workerd-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "operator-workerd-"));
     const server = new WorkerdServer(dir, await freePort());
     const repoConfig = await readFile(path.join(REPO_ROOT, "wrangler.toml"), "utf8");
     const main = path.join(REPO_ROOT, "src/runtimes/cloudflare/worker.ts");

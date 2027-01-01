@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>dailr - Your agent can call people</title>
-<meta name="description" content="Open-source MCP server that lets your AI agent make real phone calls from your own number." />
-<meta property="og:title" content="dailr - Your agent can call people" />
-<meta property="og:description" content="From your own number. Waits on hold. Rings you when needed." />
+<title>operator - Phone calls for your coding agent</title>
+<meta name="description" content="Open-source MCP server that connects Claude Code, Codex, Antigravity, and T3 Code to a real phone line using your own number." />
+<meta property="og:title" content="operator - Phone calls for your coding agent" />
+<meta property="og:description" content="Connect your coding agent to a real phone line from your own caller ID. Navigates menus, waits on hold, and rings your cell when needed." />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://dailr.ariobarin.com" />
+<meta property="og:url" content="https://operator.ariobarin.com" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,20 +16,16 @@
 <style>
   :root {
     --bg: #FFFFFF;
-    --stage: #F4F4F5;
-    --hairline: #E4E4E7;
-    --ink: #09090B;
-    --muted: #71717A;
-    --dark: #0C0C0E;
-    --dark-2: #16161A;
-    --dark-border: rgba(255, 255, 255, 0.09);
-    --dark-ink: #FAFAFA;
-    --dark-muted: #8E8E98;
-    --signal: #FF4D2A;
-    --live: #22C55E;
-    --amber: #F59E0B;
+    --surface: #F7F7F6;
+    --rule: #E4E4E2;
+    --rule-strong: #111111;
+    --ink: #111111;
+    --ink-2: #4A4A48;
+    --ink-3: #6E6E6B;
+    --signal: #D9381E;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --max: 820px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -39,10 +35,14 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+
   a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
   button { font-family: inherit; }
 
   :focus-visible {
@@ -50,806 +50,430 @@
     outline-offset: 2px;
   }
 
-  .wrap {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 0 24px;
+  code {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
   }
 
-  /* Nav */
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .nav-inner {
-    max-width: 1040px;
+  .col {
+    max-width: var(--max);
     margin: 0 auto;
-    padding: 0 24px;
-    height: 64px;
+    padding: 0 28px;
+  }
+  @media (max-width: 600px) {
+    .col { padding: 0 20px; }
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav {
+    height: 60px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
   }
-  .brand {
+  .wordmark {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
-  .brand svg { width: 22px; height: 22px; }
-  .nav-right {
+  .wordmark:hover { text-decoration: none; }
+  .mark-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--signal);
+    display: inline-block;
+  }
+  .nav-links {
     display: flex;
     align-items: center;
     gap: 22px;
-    font-size: 14px;
-    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-2);
   }
-  .nav-right a:hover { color: var(--ink); }
-  .nav-cta {
-    background: var(--ink);
-    color: #FFFFFF !important;
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    transition: opacity 140ms ease;
+  .nav-links a:hover { color: var(--ink); }
+
+  /* Sections separated strictly by 1px rules */
+  section {
+    padding: 48px 0;
+    border-bottom: 1px solid var(--rule);
   }
-  .nav-cta:hover { opacity: 0.86; }
-  @media (max-width: 560px) {
-    .nav-hide { display: none; }
+  .hero {
+    padding: 64px 0 52px;
   }
 
-  /* Hero */
-  .hero {
-    padding: 68px 0 36px;
-    text-align: center;
-  }
   h1 {
-    margin: 0 auto 14px;
-    font-size: clamp(38px, 5.6vw, 64px);
-    line-height: 1.04;
-    letter-spacing: -0.045em;
+    margin: 0 0 16px;
+    font-size: clamp(32px, 4.6vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
     font-weight: 600;
-    max-width: 920px;
+    max-width: 780px;
   }
-  .sub {
-    margin: 0 auto 28px;
-    font-size: clamp(16px, 1.8vw, 18.5px);
-    line-height: 1.45;
-    letter-spacing: -0.015em;
-    color: var(--muted);
-    max-width: 600px;
+  .lead {
+    margin: 0 0 28px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 620px;
   }
-  .cta-row {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 44px;
+
+  /* Sharp Swiss command bar */
+  .cmd-bar {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    max-width: 680px;
   }
-  .pill-primary {
+  .cmd-code {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .cmd-copy {
     appearance: none;
     border: 0;
+    border-left: 1px solid var(--rule-strong);
     background: var(--ink);
     color: #FFFFFF;
-    font-size: 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
     font-weight: 500;
-    padding: 11px 20px;
-    border-radius: 999px;
+    padding: 0 18px;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: transform 120ms ease, background 140ms ease;
-  }
-  .pill-primary:hover { background: #27272A; }
-  .pill-primary:active { transform: scale(0.98); }
-  .pill-primary.copied { background: #15803D; }
-  .pill-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
-    padding: 10px 18px;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
-    background: var(--bg);
-    transition: border-color 140ms ease;
-  }
-  .pill-ghost:hover { border-color: var(--ink); }
-
-  /* Studio Product Stage */
-  .stage {
-    background: var(--stage);
-    border-radius: 24px;
-    padding: 20px;
-    border: 1px solid #ECECEE;
-  }
-  @media (max-width: 600px) {
-    .stage { padding: 10px; border-radius: 18px; }
-  }
-
-  .device {
-    background: var(--dark);
-    color: var(--dark-ink);
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-    text-align: left;
-  }
-
-  .device-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px 22px;
-    border-bottom: 1px solid var(--dark-border);
-  }
-  .callee-block {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .live-orb {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--live);
-    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
     flex-shrink: 0;
+    transition: background 120ms ease;
   }
-  .live-orb.hold {
-    background: var(--dark-muted);
-    box-shadow: 0 0 0 4px rgba(142, 142, 152, 0.14);
-  }
-  .live-orb.handoff {
-    background: var(--amber);
-    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
-  }
-  .callee-name {
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .callee-sub {
+  .cmd-copy:hover { background: #2A2A2A; }
+  .cmd-copy.copied { background: var(--signal); }
+
+  .hero-meta {
+    margin-top: 14px;
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--dark-muted);
+    color: var(--ink-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
   }
 
-  .mode-switch {
-    display: inline-flex;
-    background: rgba(255, 255, 255, 0.05);
-    padding: 3px;
-    border-radius: 999px;
-    border: 1px solid var(--dark-border);
+  /* Section label */
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
   }
-  .mode-btn {
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .switch-links {
+    display: flex;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .switch-btn {
     appearance: none;
     border: 0;
     background: transparent;
-    color: var(--dark-muted);
+    padding: 0 0 2px;
+    font-family: var(--mono);
     font-size: 12px;
-    font-weight: 500;
-    padding: 5px 12px;
-    border-radius: 999px;
+    color: var(--ink-3);
     cursor: pointer;
-    transition: all 140ms ease;
+    border-bottom: 1px solid transparent;
   }
-  .mode-btn:hover { color: var(--dark-ink); }
-  .mode-btn.active {
-    background: #FFFFFF;
-    color: #09090B;
+  .switch-btn:hover { color: var(--ink); }
+  .switch-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--signal);
   }
 
-  /* Acoustic canvas */
-  .wave-stage {
-    position: relative;
-    height: 196px;
+  /* Transcript log: strict Swiss timetable */
+  .log {
     display: flex;
     flex-direction: column;
-    padding: 14px 22px 10px;
+    border-top: 1px solid var(--rule);
   }
-  .wave-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 4px;
+  .log-row {
+    display: grid;
+    grid-template-columns: 58px 84px 1fr;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+    font-size: 14px;
   }
-  .wave-stage canvas {
-    width: 100%;
-    flex: 1;
-    min-height: 0;
-    display: block;
-  }
-  .wave-tag {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--dark-muted);
-    letter-spacing: 0.01em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .wave-clock {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--dark-muted);
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-
-  /* Bottom live caption & tool strip */
-  .device-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px;
-    padding: 16px 22px;
-    background: var(--dark-2);
-    border-top: 1px solid var(--dark-border);
-  }
-  @media (max-width: 600px) {
-    .device-foot {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
+  .log-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  @media (max-width: 560px) {
+    .log-row {
+      grid-template-columns: 48px 72px 1fr;
+      gap: 8px;
+      font-size: 13.5px;
     }
   }
-  .caption-line {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    font-size: 14px;
+  .log-t {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-who {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .log-who.op { color: var(--signal); }
+  .log-who.you { color: var(--ink); }
+  .log-msg {
+    color: var(--ink);
     min-width: 0;
-    flex: 1;
   }
-  .speaker {
+  .log-msg.mono {
     font-family: var(--mono);
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--signal);
-    flex-shrink: 0;
-  }
-  .speaker.you { color: var(--amber); }
-  .speaker.rep { color: var(--dark-muted); }
-  .caption-q {
-    color: #F4F4F5;
-    line-height: 1.4;
-  }
-  .tool-chip {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: #D4D4D8;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--dark-border);
-    padding: 5px 11px;
-    border-radius: 999px;
-    white-space: nowrap;
+    font-size: 12.5px;
+    color: var(--ink-2);
   }
 
-  /* Visual Bento Grid (3 tactile objects, minimal text) */
-  .bento-sec {
-    padding: 28px 0 64px;
+  /* Specification rows (How it works & Safety) */
+  .spec-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--rule);
   }
-  .bento {
+  .spec-row {
     display: grid;
-    grid-template-columns: 1.18fr 0.82fr;
+    grid-template-columns: 168px 1fr;
     gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
   }
-  @media (max-width: 780px) {
-    .bento { grid-template-columns: 1fr; }
+  .spec-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  @media (max-width: 600px) {
+    .spec-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
   }
-  .tile {
-    background: var(--stage);
-    border: 1px solid #ECECEE;
-    border-radius: 22px;
-    padding: 26px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 22px;
-    overflow: hidden;
-  }
-  .tile-dark {
-    background: var(--dark);
-    color: var(--dark-ink);
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-  .tile h2 {
-    margin: 0 0 6px;
-    font-size: 22px;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    font-weight: 600;
-  }
-  .tile p {
-    margin: 0;
-    font-size: 14px;
-    color: var(--muted);
-    max-width: 340px;
-  }
-  .tile-dark p { color: var(--dark-muted); }
-
-  /* Interactive Tactile Keypad inside Tile 1 */
-  .handoff-visual {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 18px;
-    background: var(--dark-2);
-    border: 1px solid var(--dark-border);
-    border-radius: 14px;
-    padding: 18px 20px;
-  }
-  .keys {
-    display: flex;
-    gap: 10px;
-  }
-  .key {
-    appearance: none;
-    width: 62px;
-    height: 62px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #1E1E24;
-    color: #FFFFFF;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    box-shadow: 0 4px 0 #09090B, inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transition: transform 90ms ease, box-shadow 90ms ease, border-color 140ms ease, background 140ms ease;
-  }
-  .key:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #09090B;
-  }
-  .key.active {
-    background: var(--signal);
-    border-color: var(--signal);
-    box-shadow: 0 4px 0 #991B1B, inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  }
-  .key-num {
-    font-family: var(--mono);
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 1;
-  }
-  .key-lbl {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    opacity: 0.78;
-  }
-  .bridge-readout {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 170px;
-    flex: 1;
-  }
-  .bridge-state {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--amber);
-    font-weight: 500;
-  }
-  .bridge-state.agent { color: var(--live); }
-  .bridge-line {
-    font-size: 13.5px;
-    color: #E4E4E7;
-  }
-
-  /* Hold timeline visual inside Tile 2 */
-  .hold-visual {
-    background: #FFFFFF;
-    border: 1px solid var(--hairline);
-    border-radius: 14px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .hold-bar {
-    height: 36px;
-    border-radius: 8px;
-    background: #F4F4F5;
-    display: flex;
-    overflow: hidden;
-    padding: 3px;
-    gap: 3px;
-  }
-  .hold-sleep {
-    flex: 4.5;
-    border-radius: 6px;
-    background: repeating-linear-gradient(
-      -45deg,
-      #E4E4E7,
-      #E4E4E7 4px,
-      #ECECEE 4px,
-      #ECECEE 8px
-    );
-    display: flex;
-    align-items: center;
-    padding: 0 10px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .hold-wake {
-    flex: 1.5;
-    border-radius: 6px;
-    background: var(--ink);
-    color: #FFFFFF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 500;
-  }
-  .hold-meta {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--muted);
-  }
-
-  /* Full-width Stack Strip (4 clean chips, zero prose) */
-  .stack-tile {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  .stack-tile > div:first-child {
-    max-width: 310px;
-  }
-  .stack-pills {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .s-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #FFFFFF;
-    border: 1px solid var(--hairline);
-    border-radius: 10px;
-    padding: 9px 13px;
-    font-size: 13.5px;
-    font-weight: 500;
-  }
-  .s-pill span {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--muted);
-    font-weight: 400;
-  }
-  .s-arrow {
-    color: #A1A1AA;
+  .spec-k {
     font-family: var(--mono);
     font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
   }
-
-  /* Pricing Trio */
-  .nums-sec {
-    padding: 56px 0;
-    border-top: 1px solid var(--hairline);
+  .spec-v {
+    font-size: 14.5px;
+    color: var(--ink-2);
   }
-  .nums-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin-bottom: 22px;
-  }
-  @media (max-width: 640px) {
-    .nums-grid { grid-template-columns: 1fr; gap: 20px; }
-  }
-  .num-big {
-    font-size: clamp(38px, 5vw, 54px);
-    font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 1;
-    margin-bottom: 8px;
-  }
-  .num-lbl {
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .nums-foot {
-    font-size: 13.5px;
-    color: var(--muted);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 18px;
-    border-top: 1px solid var(--hairline);
-  }
-  .nums-foot a {
+  .spec-v strong {
     color: var(--ink);
     font-weight: 500;
   }
-  .nums-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* Bottom Prompt CTA */
-  .setup-sec {
-    padding: 20px 0 72px;
+  /* Numbers strip */
+  .nums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
-  .setup-card {
-    background: var(--dark);
-    color: var(--dark-ink);
-    border-radius: 22px;
-    padding: 36px 32px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 20px;
+  @media (max-width: 580px) {
+    .nums { grid-template-columns: 1fr; gap: 18px; }
   }
-  .setup-card h2 {
-    margin: 0;
-    font-size: clamp(26px, 3.6vw, 36px);
-    letter-spacing: -0.035em;
+  .num-val {
+    font-size: clamp(30px, 4vw, 40px);
     font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 4px;
   }
-  .prompt-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    max-width: 640px;
-    background: var(--dark-2);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    padding: 6px 6px 6px 16px;
+  .num-lbl {
+    font-size: 13.5px;
+    color: var(--ink-2);
   }
-  .prompt-bar code {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: #F4F4F5;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .nums-note {
+    margin: 22px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-3);
   }
-  .copy-light {
-    appearance: none;
-    border: 0;
-    background: #FFFFFF;
-    color: #09090B;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 8px 15px;
-    border-radius: 8px;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 140ms ease, color 140ms ease;
-  }
-  .copy-light:hover { background: #E4E4E7; }
-  .copy-light.copied { background: var(--live); color: #052E16; }
-  .setup-clients {
-    font-size: 13px;
-    color: var(--dark-muted);
+  .nums-note a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Footer */
   footer {
-    border-top: 1px solid var(--hairline);
-    padding: 24px 0 36px;
-    font-size: 13px;
-    color: var(--muted);
+    padding: 28px 0 44px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
   }
-  .foot-row {
+  .foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
   }
   .foot-links {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 18px;
   }
   .foot-links a:hover { color: var(--ink); }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="nav-inner">
-    <a href="#" class="brand" aria-label="dailr">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#09090B"/>
-        <circle cx="11" cy="11" r="2.2" fill="#FFFFFF"/>
-        <circle cx="21" cy="11" r="2.2" fill="#FFFFFF"/>
-        <circle cx="11" cy="21" r="2.2" fill="#FFFFFF"/>
-        <circle cx="21" cy="21" r="2.6" fill="#FF4D2A"/>
-      </svg>
-      <span>dailr</span>
+<header>
+  <div class="col nav">
+    <a href="#" class="wordmark">
+      <span class="mark-dot" aria-hidden="true"></span>
+      <span>operator</span>
     </a>
-    <div class="nav-right">
-      <a class="nav-hide" href="https://github.com/ariobarin/dailr/blob/main/docs/agent-setup.md" target="_blank" rel="noreferrer">Docs</a>
-      <a class="nav-hide" href="https://github.com/ariobarin/dailr" target="_blank" rel="noreferrer">GitHub</a>
-      <a class="nav-cta" href="#start">Get started</a>
-    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="https://github.com/ariobarin/operator/blob/main/docs/agent-setup.md" target="_blank" rel="noreferrer">docs</a>
+      <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer">github</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
   </div>
 </header>
 
-<main>
+<main class="col">
 
+  <!-- HERO -->
   <section class="hero">
-    <div class="wrap">
-      <h1>Your agent can call people.</h1>
-      <p class="sub">From your own number. Waits on hold. Rings you when needed.</p>
+    <h1>Phone calls for your coding agent.</h1>
+    <p class="lead">
+      An open-source MCP server that connects Claude Code, Codex, Antigravity, and T3 Code to a real phone line using your own number. It navigates menus, waits on hold, and rings your cell when a person needs you.
+    </p>
 
-      <div class="cta-row">
-        <button class="pill-primary" id="hero-copy" type="button">Copy agent prompt</button>
-        <a class="pill-ghost" href="https://github.com/ariobarin/dailr" target="_blank" rel="noreferrer">GitHub &nearr;</a>
+    <div class="cmd-bar">
+      <div class="cmd-code" id="prompt-code">Set up operator using https://operator.ariobarin.com/llms.txt</div>
+      <button class="cmd-copy" id="copy-btn" type="button">Copy</button>
+    </div>
+
+    <div class="hero-meta">
+      <span>Paste into your agent</span>
+      <span>MIT License</span>
+      <span>Cloudflare Workers</span>
+      <span>Twilio or Telnyx + Deepgram</span>
+    </div>
+  </section>
+
+  <!-- CONCRETE CALL LOG -->
+  <section aria-label="Example call transcript">
+    <div class="sec-head">
+      <span class="sec-label" id="log-title">Call log &middot; Northwind Air &middot; +1 800 555 0144</span>
+      <div class="switch-links" role="tablist" aria-label="Example calls">
+        <button class="switch-btn active" role="tab" aria-selected="true" data-log="airline">airline handoff</button>
+        <button class="switch-btn" role="tab" aria-selected="false" data-log="dentist">dentist + calendar</button>
       </div>
+    </div>
 
-      <!-- LIVE CALL HARDWARE STAGE -->
-      <div class="stage">
-        <div class="device">
-          <div class="device-top">
-            <div class="callee-block">
-              <span class="live-orb handoff" id="live-orb"></span>
-              <div>
-                <div class="callee-name" id="callee-name">Northwind Air</div>
-                <div class="callee-sub" id="callee-sub">+1 (800) 555-0144 &middot; your caller ID</div>
-              </div>
-            </div>
-            <div class="mode-switch" role="tablist" aria-label="Call state">
-              <button class="mode-btn" role="tab" aria-selected="false" data-mode="hold">On hold</button>
-              <button class="mode-btn active" role="tab" aria-selected="true" data-mode="handoff">Handoff</button>
-              <button class="mode-btn" role="tab" aria-selected="false" data-mode="ivr">Menu + calendar</button>
-            </div>
-          </div>
+    <div class="log" id="log-body"></div>
+  </section>
 
-          <div class="wave-stage">
-            <div class="wave-meta">
-              <span class="wave-tag" id="wave-tag">2-leg conference &middot; agent listening</span>
-              <span class="wave-clock" id="wave-clock">14:28</span>
-            </div>
-            <canvas id="wave" aria-hidden="true"></canvas>
-          </div>
+  <!-- ARCHITECTURE SPEC -->
+  <section id="how-it-works">
+    <div class="sec-head">
+      <span class="sec-label">How it works</span>
+    </div>
 
-          <div class="device-foot">
-            <div class="caption-line">
-              <span class="speaker you" id="cap-who">You</span>
-              <span class="caption-q" id="cap-text">"Hi Jordan, this is Sam confirming my details for the 6:15 flight."</span>
-            </div>
-            <span class="tool-chip" id="tool-chip">handoff_to_user()</span>
-          </div>
-        </div>
+    <div class="spec-list">
+      <div class="spec-row">
+        <div class="spec-k">Your agent</div>
+        <div class="spec-v">Drives the call through 7 MCP tools (<code>dial</code>, <code>speak</code>, <code>listen</code>, <code>press_keys</code>, <code>handoff_to_user</code>, <code>reclaim_call</code>, <code>hangup</code>) while keeping full access to your local files and calendar. No separate voice bot.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-k">Cloudflare</div>
+        <div class="spec-v">Runs the stateless HTTP MCP server and per-call SQLite Durable Object in your own account (<strong>$0/mo</strong> on the free plan). Detects hold music and voicemail beeps in TypeScript.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-k">Deepgram</div>
+        <div class="spec-v">Turns inbound phone audio into text (Nova-3) and your agent's replies into speech (Aura-2) at <strong>~1.3&cent;/min</strong>. The $200 signup credit covers roughly the first 15,000 minutes.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-k">Twilio / Telnyx</div>
+        <div class="spec-v">Places the PSTN call from your verified personal caller ID (<strong>$0/mo</strong> number rental). Twilio is <strong>~1.8&cent;/min</strong> US (requires a $20 pay-as-you-go top-up); Telnyx is <strong>~1.1&cent;/min</strong>.</div>
       </div>
     </div>
   </section>
 
-  <!-- THREE VISUAL MOMENTS -->
-  <section class="bento-sec">
-    <div class="wrap">
-      <div class="bento">
+  <!-- COST -->
+  <section id="pricing">
+    <div class="sec-head">
+      <span class="sec-label">Cost</span>
+    </div>
 
-        <div class="tile tile-dark">
-          <div>
-            <h2>Tap in. Press * to hand back.</h2>
-            <p>Your phone rings with a one-line brief. Press 1 to talk, or * to return the call to your agent.</p>
-          </div>
-          <div class="handoff-visual">
-            <div class="keys" role="group" aria-label="Interactive handoff keypad">
-              <button class="key active" type="button" data-key="1">
-                <span class="key-num">1</span>
-                <span class="key-lbl">Join</span>
-              </button>
-              <button class="key" type="button" data-key="*">
-                <span class="key-num">*</span>
-                <span class="key-lbl">Return</span>
-              </button>
-            </div>
-            <div class="bridge-readout">
-              <span class="bridge-state" id="bridge-state">YOU + REP LIVE</span>
-              <span class="bridge-line" id="bridge-line">Both legs bridged. Agent stays quiet on transcript.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="tile">
-          <div>
-            <h2>Sleeps through hold music.</h2>
-            <p>Your Cloudflare Worker filters hold loops and wakes your agent when a person answers.</p>
-          </div>
-          <div class="hold-visual">
-            <div class="hold-bar">
-              <div class="hold-sleep">14m hold music</div>
-              <div class="hold-wake">Live</div>
-            </div>
-            <div class="hold-meta">
-              <span>00:00</span>
-              <span>Human pickup &middot; 14:22</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="tile stack-tile">
-          <div>
-            <h2>Four pipes. No extra voice bot.</h2>
-            <p>Your existing agent keeps your files, calendar, and tools mid-call.</p>
-          </div>
-          <div class="stack-pills" aria-label="Architecture">
-            <div class="s-pill">Your agent <span>brain</span></div>
-            <span class="s-arrow">&rarr;</span>
-            <div class="s-pill">Cloudflare <span>$0/mo</span></div>
-            <span class="s-arrow">&rarr;</span>
-            <div class="s-pill">Deepgram <span>voice</span></div>
-            <span class="s-arrow">&rarr;</span>
-            <div class="s-pill">Twilio <span>phone</span></div>
-          </div>
-        </div>
-
+    <div class="nums">
+      <div>
+        <div class="num-val">~3&cent; / min</div>
+        <div class="num-lbl">Twilio + Deepgram (US outbound)</div>
+      </div>
+      <div>
+        <div class="num-val">$0 / mo</div>
+        <div class="num-lbl">Cloudflare Workers + your own number</div>
+      </div>
+      <div>
+        <div class="num-val">$200</div>
+        <div class="num-lbl">Deepgram free credit (~15k minutes)</div>
       </div>
     </div>
+
+    <p class="nums-note">
+      Excludes your existing AI agent subscription. Live 2-leg handoffs bill both Twilio legs (~3.6&cent;/min while you are on the line). <a href="https://github.com/ariobarin/operator/blob/main/docs/hosting.md" target="_blank" rel="noreferrer">Full breakdown</a>.
+    </p>
   </section>
 
-  <!-- PRICING IN 3 NUMBERS -->
-  <section class="nums-sec">
-    <div class="wrap">
-      <div class="nums-grid">
-        <div>
-          <div class="num-big">~3&cent;</div>
-          <div class="num-lbl">per minute (Twilio + Deepgram, US)</div>
-        </div>
-        <div>
-          <div class="num-big">$0/mo</div>
-          <div class="num-lbl">Cloudflare Workers + your own caller ID</div>
-        </div>
-        <div>
-          <div class="num-big">$200</div>
-          <div class="num-lbl">Deepgram signup credit (~15k min free)</div>
-        </div>
-      </div>
-      <div class="nums-foot">
-        <span>Self-hosted on your accounts. Twilio requires a $20 pay-as-you-go top-up.</span>
-        <a href="https://github.com/ariobarin/dailr/blob/main/docs/hosting.md" target="_blank" rel="noreferrer">Pricing &amp; hosting details &nearr;</a>
-      </div>
+  <!-- DETAILS & SAFETY -->
+  <section id="details">
+    <div class="sec-head">
+      <span class="sec-label">Details</span>
     </div>
-  </section>
 
-  <!-- SINGLE PROMPT CTA -->
-  <section class="setup-sec" id="start">
-    <div class="wrap">
-      <div class="setup-card">
-        <h2>Paste into your agent.</h2>
-        <div class="prompt-bar">
-          <code id="prompt-text">Set up dailr for me using https://dailr.ariobarin.com/llms.txt</code>
-          <button class="copy-light" id="bottom-copy" type="button">Copy</button>
-        </div>
-        <div class="setup-clients">Claude Code &middot; Codex &middot; Antigravity &middot; Cursor &middot; T3 Code</div>
+    <div class="spec-list">
+      <div class="spec-row">
+        <div class="spec-k">Handoff</div>
+        <div class="spec-v">Calls your cell with a 1-sentence brief ("Press 1 to join" so voicemail cannot pick up), bridges both legs in a conference room, and returns control when you hang up or press <code>*</code>.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-k">Privacy</div>
+        <div class="spec-v">No audio files are saved. Only text transcripts are stored in your Durable Object. Both sides are transcribed during handoff so your agent knows what was agreed; avoid speaking card numbers while monitored.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-k">Guardrails</div>
+        <div class="spec-v">Bearer auth on <code>/mcp</code>, Twilio HMAC-SHA1 and Telnyx Ed25519 webhook verification, emergency/toll-fraud number blocks, and a 60-minute max duration cap.</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-k">Self-host</div>
+        <div class="spec-v">Deploy to Cloudflare Workers, Fly.io, or Docker + Cloudflare Tunnel. <a href="https://github.com/ariobarin/operator/blob/main/docs/manual-setup.md" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">Manual setup</a> or <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">source on GitHub</a>.</div>
       </div>
     </div>
   </section>
@@ -857,12 +481,12 @@
 </main>
 
 <footer>
-  <div class="wrap foot-row">
-    <span>dailr &middot; MIT</span>
+  <div class="col foot">
+    <span>operator &middot; MIT &middot; <a href="https://ariobarin.com" target="_blank" rel="noreferrer">ariobarin.com</a></span>
     <div class="foot-links">
-      <a href="https://github.com/ariobarin/dailr" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://github.com/ariobarin/dailr/blob/main/docs/agent-setup.md" target="_blank" rel="noreferrer">Setup</a>
-      <a href="https://github.com/ariobarin/dailr/blob/main/docs/security.md" target="_blank" rel="noreferrer">Security</a>
+      <a href="https://github.com/ariobarin/operator" target="_blank" rel="noreferrer">github</a>
+      <a href="https://github.com/ariobarin/operator/blob/main/docs/agent-setup.md" target="_blank" rel="noreferrer">agent setup</a>
+      <a href="https://github.com/ariobarin/operator/blob/main/docs/architecture.md" target="_blank" rel="noreferrer">architecture</a>
       <a href="/llms.txt">llms.txt</a>
     </div>
   </div>
@@ -870,180 +494,75 @@
 
 <script>
 (function () {
-  const PROMPT = "Set up dailr for me using https://dailr.ariobarin.com/llms.txt";
+  const promptText = document.getElementById("prompt-code").textContent;
+  const copyBtn = document.getElementById("copy-btn");
+  copyBtn.addEventListener("click", () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(promptText).then(() => {
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("copied");
+        }, 1500);
+      }).catch(() => {});
+    }
+  });
 
-  function wireCopy(id, idleLabel) {
-    const el = document.getElementById(id);
-    el.addEventListener("click", () => {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(PROMPT).then(() => {
-          el.textContent = "Copied";
-          el.classList.add("copied");
-          setTimeout(() => {
-            el.textContent = idleLabel;
-            el.classList.remove("copied");
-          }, 1500);
-        }).catch(() => {});
-      }
-    });
-  }
-  wireCopy("hero-copy", "Copy agent prompt");
-  wireCopy("bottom-copy", "Copy");
-
-  // Hero device modes + real-time canvas acoustic waveform
-  const modes = {
-    hold: {
-      callee: "Northwind Air",
-      sub: "+1 (800) 555-0144 · your caller ID",
-      orb: "hold",
-      tag: "Hold music filtered · agent dormant",
-      clock: "14:22",
-      who: "Rep",
-      whoCls: "rep",
-      text: '"Your call is important to us. Please continue to hold..."',
-      tool: 'listen(wait_mode="hold")',
-      amp: 0.16,
-      dual: false,
-      color: "#71717A",
+  const logs = {
+    airline: {
+      title: "Call log · Northwind Air · +1 800 555 0144",
+      rows: [
+        { t: "00:00", who: "you", cls: "you", msg: '"Call Northwind Air and rebook my cancelled flight."' },
+        { t: "00:04", who: "operator", cls: "op", mono: true, msg: 'dial("+18005550144")  ->  press_keys("2")' },
+        { t: "00:19", who: "worker", cls: "", mono: true, msg: "Hold music detected (14m 22s). Queue announcements ignored." },
+        { t: "14:41", who: "rep", cls: "", msg: '"Thanks for holding, this is Jordan. Can I confirm your name and date of birth?"' },
+        { t: "14:44", who: "operator", cls: "op", mono: true, msg: 'handoff_to_user()  ->  rings your cell ("Press 1 to join")' },
+        { t: "14:52", who: "you", cls: "you", msg: "Speaks directly with Jordan, confirms details, presses * to hand back." },
+        { t: "15:24", who: "operator", cls: "op", mono: true, msg: 'reclaim_call()  ->  logs confirmation K7Q2M9  ->  hangup()' },
+      ],
     },
-    handoff: {
-      callee: "Northwind Air",
-      sub: "+1 (800) 555-0144 · your caller ID",
-      orb: "handoff",
-      tag: "2-leg conference · agent listening",
-      clock: "14:28",
-      who: "You",
-      whoCls: "you",
-      text: '"Hi Jordan, this is Sam confirming my details for the 6:15 flight."',
-      tool: "handoff_to_user()",
-      amp: 0.72,
-      dual: true,
-      color: "#F59E0B",
-    },
-    ivr: {
-      callee: "Harbor Dental",
-      sub: "+1 (415) 555-0192 · your caller ID",
-      orb: "",
-      tag: "Checked calendar · Tue 2:30 PM open",
-      clock: "00:34",
-      who: "Agent",
-      whoCls: "",
-      text: '"Hi Maya, calling for Sam to move Thursday\'s cleaning to Tuesday at 2:30."',
-      tool: 'speak("Tuesday at 2:30")',
-      amp: 0.62,
-      dual: false,
-      color: "#FF4D2A",
+    dentist: {
+      title: "Call log · Harbor Dental · +1 415 555 0192",
+      rows: [
+        { t: "00:00", who: "you", cls: "you", msg: '"Move my Thursday cleaning to an open slot next week."' },
+        { t: "00:03", who: "operator", cls: "op", mono: true, msg: 'dial("+14155550192")  ->  press_keys("2")' },
+        { t: "00:16", who: "office", cls: "", msg: '"Hi, Harbor Dental, this is Maya. How can I help?"' },
+        { t: "00:17", who: "agent", cls: "op", mono: true, msg: 'calendar.list_events("next_week")  ->  Tue 2-5 PM open' },
+        { t: "00:19", who: "operator", cls: "op", msg: '"Hi Maya, I am an AI assistant calling for Sam to move Thursday\'s cleaning to next Tuesday afternoon."' },
+        { t: "00:28", who: "office", cls: "", msg: '"I have 2:30 PM open on Tuesday. Does that work?"' },
+        { t: "00:31", who: "operator", cls: "op", mono: true, msg: 'hangup(farewell="2:30 PM Tuesday works great. Thank you!")' },
+      ],
     },
   };
 
-  let curMode = "handoff";
-  const orbEl = document.getElementById("live-orb");
-  const nameEl = document.getElementById("callee-name");
-  const subEl = document.getElementById("callee-sub");
-  const tagEl = document.getElementById("wave-tag");
-  const clockEl = document.getElementById("wave-clock");
-  const whoEl = document.getElementById("cap-who");
-  const textEl = document.getElementById("cap-text");
-  const chipEl = document.getElementById("tool-chip");
+  const titleEl = document.getElementById("log-title");
+  const bodyEl = document.getElementById("log-body");
 
-  document.querySelectorAll(".mode-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      curMode = btn.dataset.mode;
-      const m = modes[curMode];
-      document.querySelectorAll(".mode-btn").forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
+  function renderLog(key) {
+    const item = logs[key];
+    titleEl.textContent = item.title;
+    bodyEl.innerHTML = item.rows.map((r) => `
+      <div class="log-row">
+        <span class="log-t">${r.t}</span>
+        <span class="log-who ${r.cls}">${r.who}</span>
+        <span class="log-msg ${r.mono ? "mono" : ""}">${r.msg}</span>
+      </div>
+    `).join("");
+  }
+
+  document.querySelectorAll(".switch-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".switch-btn").forEach((x) => {
+        const on = x === b;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
       });
-      orbEl.className = "live-orb " + m.orb;
-      nameEl.textContent = m.callee;
-      subEl.textContent = m.sub;
-      tagEl.textContent = m.tag;
-      clockEl.textContent = m.clock;
-      whoEl.textContent = m.who;
-      whoEl.className = "speaker " + m.whoCls;
-      textEl.textContent = m.text;
-      chipEl.textContent = m.tool;
+      renderLog(b.dataset.log);
     });
   });
 
-  // High-DPI smooth acoustic visualizer
-  const canvas = document.getElementById("wave");
-  const ctx = canvas.getContext("2d");
-  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let t = 0;
-
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
-
-  function drawWave() {
-    const m = modes[curMode];
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    ctx.clearRect(0, 0, w, h);
-
-    // Subtle center baseline
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, h / 2);
-    ctx.lineTo(w, h / 2);
-    ctx.stroke();
-
-    const bars = Math.max(36, Math.min(84, Math.floor(w / 10)));
-    const gap = w / bars;
-    const maxH = h * 0.62;
-
-    for (let i = 0; i < bars; i++) {
-      const x = i * gap + gap * 0.5;
-      const norm = i / (bars - 1);
-      const env = Math.sin(norm * Math.PI);
-      const n1 = Math.sin(norm * 11 + t * 2.1);
-      const n2 = Math.cos(norm * 23 - t * 3.2) * 0.5;
-      const level = Math.abs(n1 + n2) * 0.66;
-      const bh = Math.max(4, env * m.amp * maxH * (0.35 + level));
-
-      ctx.fillStyle = m.dual && i % 2 === 0 ? "rgba(255,255,255,0.78)" : m.color;
-      ctx.globalAlpha = 0.28 + env * 0.72;
-      const bw = 2.5;
-      const y = (h - bh) / 2;
-      ctx.beginPath();
-      ctx.roundRect(x - bw / 2, y, bw, bh, 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    if (!reduced) {
-      t += 0.032;
-      requestAnimationFrame(drawWave);
-    }
-  }
-  drawWave();
-
-  // Tactile handoff keypad
-  const bridgeState = document.getElementById("bridge-state");
-  const bridgeLine = document.getElementById("bridge-line");
-  document.querySelectorAll(".key").forEach((k) => {
-    k.addEventListener("click", () => {
-      document.querySelectorAll(".key").forEach((x) => x.classList.toggle("active", x === k));
-      if (k.dataset.key === "1") {
-        bridgeState.textContent = "YOU + REP LIVE";
-        bridgeState.className = "bridge-state";
-        bridgeLine.textContent = "Both legs bridged. Agent stays quiet on transcript.";
-      } else {
-        bridgeState.textContent = "AGENT RECLAIMED";
-        bridgeState.className = "bridge-state agent";
-        bridgeLine.textContent = "Your phone hung up. Agent finishes and logs the result.";
-      }
-    });
-  });
+  renderLog("airline");
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 # Agent Setup Runbook
 
-Follow these steps in order when a user asks you to set up Dailr.
+Follow these steps in order when a user asks you to set up Operator.
 
 ## Rules
 
@@ -100,17 +100,17 @@ Use `npm run snippets -- https://<deployed-url>` (or inspect the user's active c
 - **Claude Code:** Add at user scope so it works in every repo (reading `MCP_AUTH_TOKEN` from `.env` without printing it):
   - macOS / Linux (bash/zsh):
     ```bash
-    claude mcp add --scope user --transport http dailr https://<deployed-url>/mcp \
+    claude mcp add --scope user --transport http operator https://<deployed-url>/mcp \
       --header "Authorization: Bearer $(grep '^MCP_AUTH_TOKEN=' .env | cut -d= -f2-)"
     ```
   - Windows (PowerShell):
     ```powershell
     $t = ((Get-Content .env) -match '^MCP_AUTH_TOKEN=')[0] -replace '^MCP_AUTH_TOKEN=',''
-    claude mcp add --scope user --transport http dailr https://<deployed-url>/mcp --header "Authorization: Bearer $t"
+    claude mcp add --scope user --transport http operator https://<deployed-url>/mcp --header "Authorization: Bearer $t"
     ```
 - **Codex CLI:**
   ```bash
-  codex mcp add dailr --url https://<deployed-url>/mcp --bearer-token-env-var MCP_AUTH_TOKEN
+  codex mcp add operator --url https://<deployed-url>/mcp --bearer-token-env-var MCP_AUTH_TOKEN
   ```
   Ensure `MCP_AUTH_TOKEN` is exported in the user's shell profile.
 - **Antigravity:** Add to `mcp_config.json` with `serverUrl: "https://<deployed-url>/mcp"` and `headers: { "Authorization": "Bearer <token>" }`.
@@ -120,8 +120,8 @@ Use `npm run snippets -- https://<deployed-url>` (or inspect the user's active c
 ## Step 8: Finish
 
 Tell the user:
-1. Dailr is live at `https://<deployed-url>` and passed all `doctor` checks.
-2. **Start a new session / reload your client** so the 7 Dailr MCP tools (`dial`, `speak`, `listen`, `press_keys`, `handoff_to_user`, `reclaim_call`, `hangup`) appear.
+1. Operator is live at `https://<deployed-url>` and passed all `doctor` checks.
+2. **Start a new session / reload your client** so the 7 Operator MCP tools (`dial`, `speak`, `listen`, `press_keys`, `handoff_to_user`, `reclaim_call`, `hangup`) appear.
 3. Ask if they would like to test it by calling a different phone number (or warn them that calling their own cell from its own caller ID can go straight to voicemail on some carriers).
 
 ---
@@ -141,4 +141,4 @@ Tell the user:
 
 ### Handoff caller ID note
 
-If your cell phone is your only verified number, `handoff_to_user` dials your cell from its own number, which some carriers send straight to voicemail. Dailr requires pressing `1` before bridging the callee so voicemail cannot hijack the call. For maximum reliability, verify a second number (such as a Google Voice or office line) and set `HANDOFF_CALLER_ID` in `.env`, then run `npm run secrets:push`.
+If your cell phone is your only verified number, `handoff_to_user` dials your cell from its own number, which some carriers send straight to voicemail. Operator requires pressing `1` before bridging the callee so voicemail cannot hijack the call. For maximum reliability, verify a second number (such as a Google Voice or office line) and set `HANDOFF_CALLER_ID` in `.env`, then run `npm run secrets:push`.

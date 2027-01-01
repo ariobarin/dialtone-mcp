@@ -8,7 +8,7 @@
 | **Fly.io (Docker)** | ~$2.19/mo always-on 256 MB machine (covered by Fly's $5 personal credit) | Zero with `min_machines_running = 1` | `fly deploy --ha=false` | Standard Node.js container without Cloudflare's 10 ms Free-plan CPU cap or 15-min outbound WS rotation. |
 | **Raspberry Pi / Homelab + Cloudflare Tunnel** | $0/mo cloud cost | Zero | `docker compose --profile tunnel up -d` | Self-hosters who already run a home box. |
 
-Dailr's Worker bundle is under 60 KiB gzipped, per-frame audio DSP runs in ~15 microseconds, and Deepgram STT sockets rotate automatically every 11 minutes to handle 45+ minute holds cleanly.
+Operator's Worker bundle is under 60 KiB gzipped, per-frame audio DSP runs in ~15 microseconds, and Deepgram STT sockets rotate automatically every 11 minutes to handle 45+ minute holds cleanly.
 
 ### Fly.io deploy
 

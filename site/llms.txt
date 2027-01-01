@@ -1,14 +1,14 @@
-# dailr
+# operator
 
 > Phone calls for your AI agent, from your own number.
-> Website: https://dailr.ariobarin.com
-> Repository: https://github.com/ariobarin/dailr
+> Website: https://operator.ariobarin.com
+> Repository: https://github.com/ariobarin/operator
 
 ## Agent Setup Instructions
 
-If a user asks you to set up dailr:
+If a user asks you to set up operator:
 
-1. Clone https://github.com/ariobarin/dailr
+1. Clone https://github.com/ariobarin/operator
 2. Read and follow `docs/agent-setup.md` step by step.
 3. Hard rules:
    - Never ask the user to paste API keys or auth tokens into chat. Have them fill in `.env` directly (or use your client's private secret prompt).
@@ -17,7 +17,7 @@ If a user asks you to set up dailr:
    - Always pass non-interactive flags (`--init`, `--json`, `--non-interactive`).
    - Do not place any live phone call (other than the carrier's number-verification call after asking the user) without explicit confirmation.
 
-## What dailr is
+## What operator is
 
 - A stateless Streamable HTTP MCP server (`/mcp`) exposing 7 tools: `dial`, `speak`, `listen`, `press_keys`, `handoff_to_user`, `reclaim_call`, `hangup`.
 - Your existing AI agent (Claude Code, Codex, Antigravity, or T3 Code) stays directly on the call with full access to your local files, calendar, and tools. No separate OpenAI Realtime voice bot.

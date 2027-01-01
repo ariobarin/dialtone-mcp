@@ -1,15 +1,15 @@
 {
-  "name": "dailr",
+  "name": "operator",
   "version": "0.1.0",
   "description": "Remote Phone Calling MCP where your own AI agent is the brain on the call.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ariobarin/dailr.git"
+    "url": "https://github.com/ariobarin/operator.git"
   },
-  "homepage": "https://dailr.ariobarin.com",
+  "homepage": "https://operator.ariobarin.com",
   "bugs": {
-    "url": "https://github.com/ariobarin/dailr/issues"
+    "url": "https://github.com/ariobarin/operator/issues"
   },
   "keywords": [
     "mcp",
@@ -25,7 +25,7 @@
   ],
   "type": "module",
   "bin": {
-    "dailr": "./dist/cli/setup.js"
+    "operator": "./dist/cli/setup.js"
   },
   "exports": {
     ".": "./dist/index.js"

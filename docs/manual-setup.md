@@ -1,6 +1,6 @@
 # Manual Setup Guide
 
-If you prefer to set up Dailr yourself instead of handing it to an AI agent:
+If you prefer to set up Operator yourself instead of handing it to an AI agent:
 
 ## 1. Prerequisites
 
@@ -12,8 +12,8 @@ If you prefer to set up Dailr yourself instead of handing it to an AI agent:
 ## 2. Clone and configure
 
 ```bash
-git clone https://github.com/ariobarin/dailr.git
-cd dailr
+git clone https://github.com/ariobarin/operator.git
+cd operator
 npm install
 npm run setup
 ```
@@ -34,7 +34,7 @@ Twilio calls your phone right away and prints the 6-digit validation code to ent
 npx --yes wrangler@4 login
 npm run deploy
 npm run secrets:push
-npm run doctor -- --stage deployed --url https://dailr.<your-subdomain>.workers.dev
+npm run doctor -- --stage deployed --url https://operator.<your-subdomain>.workers.dev
 ```
 
 ## 5. Connect your MCP client
@@ -42,7 +42,7 @@ npm run doctor -- --stage deployed --url https://dailr.<your-subdomain>.workers.
 Print ready-to-paste snippets for Claude Code, Codex CLI, Antigravity, Cursor, and T3 Code:
 
 ```bash
-npm run snippets -- https://dailr.<your-subdomain>.workers.dev
+npm run snippets -- https://operator.<your-subdomain>.workers.dev
 ```
 
 ## Exposed MCP Tools (7)
@@ -57,7 +57,7 @@ npm run snippets -- https://dailr.<your-subdomain>.workers.dev
 | `reclaim_call` | Take direct voice and DTMF control back (also triggered automatically when you hang up or press `*`). |
 | `hangup` | Optionally say a brief farewell, disconnect all legs, and return the full transcript and duration. |
 
-Transcripts are also readable as MCP resources at `dailr://calls/<call_id>`.
+Transcripts are also readable as MCP resources at `operator://calls/<call_id>`.
 
 ## Development & Testing
 

@@ -1,4 +1,4 @@
-import type { DailrConfig } from "../types.js";
+import type { OperatorConfig } from "../types.js";
 import type {
   BridgeToConferenceParams,
   BridgeToConferenceResult,
@@ -169,7 +169,7 @@ export class TelnyxCarrier implements CarrierAdapter {
   readonly name = "telnyx" as const;
 
   constructor(
-    private readonly config: NonNullable<DailrConfig["telnyx"]>,
+    private readonly config: NonNullable<OperatorConfig["telnyx"]>,
     // Workers reject the global fetch when it is called as a method, so it is wrapped.
     private readonly fetchFn: typeof fetch = (input, init) => fetch(input, init)
   ) {}
@@ -290,7 +290,7 @@ export class TelnyxCarrier implements CarrierAdapter {
   async bridgeCalleeToConference(
     params: BridgeToConferenceParams
   ): Promise<BridgeToConferenceResult> {
-    const conferenceName = `dailr-${params.callId}`;
+    const conferenceName = `operator-${params.callId}`;
 
     const confResult = await this.postJson("/v2/conferences", {
       call_control_id: params.calleeProviderCallId,

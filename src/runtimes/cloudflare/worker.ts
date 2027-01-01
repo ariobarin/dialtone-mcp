@@ -4,7 +4,7 @@ import { parseMediaWsPath, routeHttpRequest } from "../../http/router.js";
 import { renderSetupRequiredPage } from "../../http/status-page.js";
 import type {
   DialToolInput,
-  DailrBackend,
+  OperatorBackend,
   HandoffResult,
   HandoffToUserToolInput,
   HangupToolInput,
@@ -14,7 +14,7 @@ import type {
   SpeakToolInput,
 } from "../../mcp/tools.js";
 import { generateRandomToken, verifyStreamToken } from "../../security/auth.js";
-import type { CallSummary, DailrConfig, ListenResult, ProgressCallback } from "../../types.js";
+import type { CallSummary, OperatorConfig, ListenResult, ProgressCallback } from "../../types.js";
 import {
   CallSessionDO,
   extractEnvStrings,
@@ -24,10 +24,10 @@ import {
 
 export { CallSessionDO };
 
-class DurableObjectBackend implements DailrBackend {
+class DurableObjectBackend implements OperatorBackend {
   constructor(
     private readonly env: CloudflareEnv,
-    private readonly config: DailrConfig
+    private readonly config: OperatorConfig
   ) {}
 
   private stubFor(callId: string): DurableObjectStubLike {
@@ -179,7 +179,7 @@ class DurableObjectBackend implements DailrBackend {
 export default {
   async fetch(request: Request, env: CloudflareEnv): Promise<Response> {
     const url = new URL(request.url);
-    let config: DailrConfig;
+    let config: OperatorConfig;
     try {
       config = parseConfig(extractEnvStrings(env), url.origin);
     } catch (err) {
@@ -211,8 +211,8 @@ export default {
       const id = env.CALL_SESSIONS.idFromName(parsed.callId);
       const stub = env.CALL_SESSIONS.get(id);
       const headers = new Headers(request.headers);
-      headers.set("x-dailr-call-id", parsed.callId);
-      headers.set("x-dailr-role", parsed.role);
+      headers.set("x-operator-call-id", parsed.callId);
+      headers.set("x-operator-role", parsed.role);
       return stub.fetch(
         new Request(request.url, {
           method: request.method,
@@ -243,11 +243,11 @@ export default {
         const id = env.CALL_SESSIONS.idFromName(callId);
         const stub = env.CALL_SESSIONS.get(id);
         const headers = new Headers(req.headers);
-        headers.set("x-dailr-carrier", carrierName);
-        headers.set("x-dailr-subpath", subpath);
-        headers.set("x-dailr-call-id", callId);
-        headers.set("x-dailr-original-url", req.url);
-        headers.set("x-dailr-sig-verified", "1");
+        headers.set("x-operator-carrier", carrierName);
+        headers.set("x-operator-subpath", subpath);
+        headers.set("x-operator-call-id", callId);
+        headers.set("x-operator-original-url", req.url);
+        headers.set("x-operator-sig-verified", "1");
         return stub.fetch(`${config.publicBaseUrl}/internal/webhook/${carrierName}/${subpath}`, {
           method: req.method,
           headers,

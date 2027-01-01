@@ -78,7 +78,7 @@ function ok<T = ListenResult>(name: string, args: Record<string, unknown>): Prom
 }
 
 async function readSummary(callId: string): Promise<CallSummary> {
-  const { result } = await rpc("resources/read", { uri: `dailr://calls/${callId}` });
+  const { result } = await rpc("resources/read", { uri: `operator://calls/${callId}` });
   return JSON.parse(result.contents[0].text) as CallSummary;
 }
 
@@ -175,7 +175,7 @@ describe("HTTP surface in workerd", () => {
     expect(health.status).toBe(200);
     expect(await health.json()).toMatchObject({
       ok: true,
-      name: "dailr",
+      name: "operator",
       carrier: "twilio",
       speech: "deepgram",
     });
@@ -216,7 +216,7 @@ describe("HTTP surface in workerd", () => {
       clientInfo: { name: "workerd-live-test", version: "1.0.0" },
     });
     expect(init.protocolVersion).toBe("2025-06-18");
-    expect(init.serverInfo.name).toBe("dailr");
+    expect(init.serverInfo.name).toBe("operator");
 
     const { result: list } = await rpc("tools/list");
     expect(list.tools.map((tool: { name: string }) => tool.name)).toEqual([
@@ -355,13 +355,13 @@ describe("live calls in workerd", () => {
       expect(screenTwiml).toContain(`${summaryText}. Press 1 to join the call.`);
       const conferenceTwiml = await twilio.userPressesDigit(userLeg, screenTwiml, "1");
       expect(xmlAttribute(conferenceTwiml, "Dial", "hangupOnStar")).toBe("true");
-      expect(conferenceTwiml).toContain(`>dailr-${callId}</Conference>`);
+      expect(conferenceTwiml).toContain(`>operator-${callId}</Conference>`);
       expect((await handingOff).status).toBe("handed_off");
 
       const monitor = await twilio.stream("monitor");
       expect(stream.closed).toBe(true);
       const bridgeTwiml = twilio.updatesFor(calleeLeg)[0]!.get("Twiml")!;
-      expect(bridgeTwiml).toContain(`>dailr-${callId}</Conference>`);
+      expect(bridgeTwiml).toContain(`>operator-${callId}</Conference>`);
 
       const socketsBefore = deepgram.sockets.length;
       const calleeLine = "Can you confirm your date of birth?";

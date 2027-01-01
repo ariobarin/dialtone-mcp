@@ -1,4 +1,4 @@
-app = "dailr"
+app = "operator"
 primary_region = "sjc"
 
 [build]

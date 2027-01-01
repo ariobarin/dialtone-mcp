@@ -1,13 +1,13 @@
 # Architecture
 
-Dailr keeps the MCP transport completely stateless while isolating each active phone call inside a single stateful `CallRoom` (one Cloudflare Durable Object per `call_id`, or an in-memory map entry in the Node.js runtime).
+Operator keeps the MCP transport completely stateless while isolating each active phone call inside a single stateful `CallRoom` (one Cloudflare Durable Object per `call_id`, or an in-memory map entry in the Node.js runtime).
 
 ## System Overview
 
 ```mermaid
 flowchart LR
     Agent["User's Agent\n(Claude Code / T3 / Codex / Antigravity)"]
-    Edge["Dailr HTTP Router\nStateless POST /mcp"]
+    Edge["Operator HTTP Router\nStateless POST /mcp"]
     Room["CallRoom / CallSessionDO\nState Machine + VAD + Hold Killer"]
     Carrier["Twilio or Telnyx\nPSTN + Bidirectional WS"]
     DG["Deepgram\nNova-3 STT + Aura-2 TTS\n(Native 8 kHz mu-law)"]
@@ -24,12 +24,12 @@ flowchart LR
 
 ## Call Lifecycle & Bidirectional Handoff
 
-Normal agent and IVR interaction runs on a direct bidirectional media stream (`<Connect><Stream>` on Twilio, RTP PCMU `streaming_start` on Telnyx) for minimum latency, instant barge-in (`clear`), and direct DTMF. On `handoff_to_user`, Dailr screens the user's cell first so voicemail cannot steal the call, then moves both legs into a low-jitter conference room while keeping the agent quietly attached on a dual-track monitor stream.
+Normal agent and IVR interaction runs on a direct bidirectional media stream (`<Connect><Stream>` on Twilio, RTP PCMU `streaming_start` on Telnyx) for minimum latency, instant barge-in (`clear`), and direct DTMF. On `handoff_to_user`, Operator screens the user's cell first so voicemail cannot steal the call, then moves both legs into a low-jitter conference room while keeping the agent quietly attached on a dual-track monitor stream.
 
 ```mermaid
 sequenceDiagram
     participant A as Agent (MCP)
-    participant D as Dailr CallRoom
+    participant D as Operator CallRoom
     participant T as Carrier (Twilio)
     participant C as Callee
     participant U as User Cell

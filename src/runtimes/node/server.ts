@@ -265,11 +265,11 @@ if (isMain) {
   startNodeServer({ config })
     .then((running) => {
       console.log(
-        `Dailr MCP listening on http://0.0.0.0:${running.port} (carrier=${config.carrier}, public=${config.publicBaseUrl})`
+        `Operator MCP listening on http://0.0.0.0:${running.port} (carrier=${config.carrier}, public=${config.publicBaseUrl})`
       );
     })
     .catch((err) => {
-      console.error("Failed to start Dailr server:", err);
+      console.error("Failed to start Operator server:", err);
       process.exit(1);
     });
 }

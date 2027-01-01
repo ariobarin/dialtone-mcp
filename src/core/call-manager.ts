@@ -3,7 +3,7 @@ import { TwilioCarrier } from "../carriers/twilio.js";
 import type { CarrierAdapter } from "../carriers/types.js";
 import type {
   DialToolInput,
-  DailrBackend,
+  OperatorBackend,
   HandoffResult,
   HandoffToUserToolInput,
   HangupToolInput,
@@ -15,14 +15,14 @@ import type {
 import { generateRandomToken } from "../security/auth.js";
 import { DeepgramSttProvider, DeepgramTtsProvider } from "../speech/deepgram.js";
 import type { SttProvider, TtsProvider } from "../speech/types.js";
-import type { CallSummary, DailrConfig, ListenResult, ProgressCallback } from "../types.js";
+import type { CallSummary, OperatorConfig, ListenResult, ProgressCallback } from "../types.js";
 import { CallRoom } from "./call-room.js";
 
 const MAX_RETAINED_ENDED_CALLS = 100;
 const ENDED_CALL_TTL_MS = 60 * 60 * 1000;
 
 export interface CallManagerOptions {
-  config: DailrConfig;
+  config: OperatorConfig;
   carrier?: CarrierAdapter;
   sttProvider?: SttProvider;
   ttsProvider?: TtsProvider;
@@ -30,7 +30,7 @@ export interface CallManagerOptions {
 }
 
 export function createCarrierAdapter(
-  config: DailrConfig,
+  config: OperatorConfig,
   fetchFn?: typeof fetch
 ): CarrierAdapter {
   if (config.carrier === "twilio") {
@@ -45,7 +45,7 @@ export function createCarrierAdapter(
   return new TelnyxCarrier(config.telnyx, fetchFn);
 }
 
-export function createDefaultSpeechProviders(config: DailrConfig): {
+export function createDefaultSpeechProviders(config: OperatorConfig): {
   sttProvider: SttProvider;
   ttsProvider: TtsProvider;
 } {
@@ -66,8 +66,8 @@ export function createDefaultSpeechProviders(config: DailrConfig): {
  * In-memory multi-call manager used by the Node.js runtime (Fly.io, Docker, Pi)
  * and by integration/E2E tests.
  */
-export class CallManager implements DailrBackend {
-  readonly config: DailrConfig;
+export class CallManager implements OperatorBackend {
+  readonly config: OperatorConfig;
   readonly carrier: CarrierAdapter;
   readonly sttProvider: SttProvider;
   readonly ttsProvider: TtsProvider;

@@ -1,5 +1,5 @@
 services:
-  dailr:
+  operator:
     build: .
     restart: unless-stopped
     env_file:
@@ -12,7 +12,7 @@ services:
       timeout: 5s
       retries: 3
 
-  # Optional: expose Dailr from a Raspberry Pi or home server via Cloudflare Tunnel.
+  # Optional: expose Operator from a Raspberry Pi or home server via Cloudflare Tunnel.
   # Set CLOUDFLARE_TUNNEL_TOKEN in .env and run: docker compose --profile tunnel up -d
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -20,4 +20,4 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
-      - dailr
+      - operator

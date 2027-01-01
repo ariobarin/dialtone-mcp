@@ -107,7 +107,7 @@ const tempDirs: string[] = [];
 const servers: http.Server[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dailr-cli-e2e-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "operator-cli-e2e-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -155,11 +155,11 @@ describe("Real CLI end-to-end process tests", () => {
   it("--help exits 0 and prints usage", async () => {
     const res = await runCli(["--help"]);
     expect(res.code).toBe(0);
-    expect(res.stdout).toContain("Dailr MCP CLI");
+    expect(res.stdout).toContain("Operator MCP CLI");
     expect(res.stdout).toContain("Usage:");
-    expect(res.stdout).toContain("dailr setup");
-    expect(res.stdout).toContain("dailr verify-number");
-    expect(res.stdout).toContain("dailr snippets");
+    expect(res.stdout).toContain("operator setup");
+    expect(res.stdout).toContain("operator verify-number");
+    expect(res.stdout).toContain("operator snippets");
   }, 60_000);
 
   it("unknown-cmd exits 1 with a helpful error message", async () => {
@@ -174,11 +174,11 @@ describe("Real CLI end-to-end process tests", () => {
     expect(res.code).toBe(0);
     expect(res.stdout).toContain("Claude Code:");
     expect(res.stdout).toContain(
-      'claude mcp add --scope user --transport http dailr https://my.workers.dev/mcp --header "Authorization: Bearer tok123"'
+      'claude mcp add --scope user --transport http operator https://my.workers.dev/mcp --header "Authorization: Bearer tok123"'
     );
     expect(res.stdout).toContain("Codex CLI:");
     expect(res.stdout).toContain(
-      "codex mcp add dailr --url https://my.workers.dev/mcp --bearer-token-env-var MCP_AUTH_TOKEN"
+      "codex mcp add operator --url https://my.workers.dev/mcp --bearer-token-env-var MCP_AUTH_TOKEN"
     );
     expect(res.stdout).toContain("Antigravity (mcp_config.json):");
     expect(res.stdout).toContain('"serverUrl": "https://my.workers.dev/mcp"');
@@ -199,7 +199,7 @@ describe("Real CLI end-to-end process tests", () => {
         { match: "TWILIO_ACCOUNT_SID:", answer: "ACcli000000000000000000000000000" },
         { match: "TWILIO_AUTH_TOKEN:", answer: "twilio-cli-secret" },
         { match: "DEEPGRAM_API_KEY", answer: "deepgram-cli-secret" },
-        { match: "Public URL once deployed", answer: "https://dailr-cli.workers.dev" },
+        { match: "Public URL once deployed", answer: "https://operator-cli.workers.dev" },
       ],
     });
     expect(firstRun.code, firstRun.stderr).toBe(0);
@@ -221,7 +221,7 @@ describe("Real CLI end-to-end process tests", () => {
     expect(parsed.TWILIO_ACCOUNT_SID).toBe("ACcli000000000000000000000000000");
     expect(parsed.TWILIO_AUTH_TOKEN).toBe("twilio-cli-secret");
     expect(parsed.DEEPGRAM_API_KEY).toBe("deepgram-cli-secret");
-    expect(parsed.PUBLIC_BASE_URL).toBe("https://dailr-cli.workers.dev");
+    expect(parsed.PUBLIC_BASE_URL).toBe("https://operator-cli.workers.dev");
     expect(parsed.MCP_AUTH_TOKEN).toBeTruthy();
     expect(parsed.MCP_AUTH_TOKEN!.length).toBeGreaterThanOrEqual(32);
 
@@ -380,7 +380,7 @@ describe("Real CLI end-to-end process tests", () => {
 
     const mockEndpoint = await startMockServer((req) => {
       if (req.url === "/health") {
-        return { status: 200, body: { ok: true, name: "dailr" } };
+        return { status: 200, body: { ok: true, name: "operator" } };
       }
       if (req.url === "/mcp" && req.headers.authorization === `Bearer ${mcpToken}`) {
         return { status: 200, body: { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-11-25" } } };

@@ -29,28 +29,28 @@ describe("auth helpers, bearer auth, and stream tokens", () => {
   });
 
   it("verifies Bearer auth and forbids query string tokens with HTTP 400", () => {
-    const token = "dailr_super_secret_token";
+    const token = "operator_super_secret_token";
 
     // Valid Bearer header
-    const validReq = new Request("https://dailr.example.com/mcp", {
+    const validReq = new Request("https://operator.example.com/mcp", {
       headers: { Authorization: `Bearer ${token}` },
     });
     expect(verifyBearerAuth(validReq, token)).toEqual({ ok: true });
 
     // Case-insensitive Bearer prefix
-    const lowerReq = new Request("https://dailr.example.com/mcp", {
+    const lowerReq = new Request("https://operator.example.com/mcp", {
       headers: { Authorization: `bearer ${token}` },
     });
     expect(verifyBearerAuth(lowerReq, token)).toEqual({ ok: true });
 
     // Missing Authorization header
-    const missingReq = new Request("https://dailr.example.com/mcp");
+    const missingReq = new Request("https://operator.example.com/mcp");
     const missingRes = verifyBearerAuth(missingReq, token);
     expect(missingRes.ok).toBe(false);
     if (!missingRes.ok) expect(missingRes.status).toBe(401);
 
     // Wrong Bearer token
-    const wrongReq = new Request("https://dailr.example.com/mcp", {
+    const wrongReq = new Request("https://operator.example.com/mcp", {
       headers: { Authorization: "Bearer wrong_token" },
     });
     const wrongRes = verifyBearerAuth(wrongReq, token);
@@ -58,7 +58,7 @@ describe("auth helpers, bearer auth, and stream tokens", () => {
     if (!wrongRes.ok) expect(wrongRes.status).toBe(401);
 
     // Malformed Authorization header
-    const basicReq = new Request("https://dailr.example.com/mcp", {
+    const basicReq = new Request("https://operator.example.com/mcp", {
       headers: { Authorization: "Basic dXNlcjpwYXNz" },
     });
     const basicRes = verifyBearerAuth(basicReq, token);
@@ -66,7 +66,7 @@ describe("auth helpers, bearer auth, and stream tokens", () => {
     if (!basicRes.ok) expect(basicRes.status).toBe(401);
 
     // Query string ?token= is explicitly forbidden with HTTP 400 even if Bearer header is present
-    const queryTokenReq = new Request(`https://dailr.example.com/mcp?token=${token}`, {
+    const queryTokenReq = new Request(`https://operator.example.com/mcp?token=${token}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const queryTokenRes = verifyBearerAuth(queryTokenReq, token);
@@ -74,7 +74,7 @@ describe("auth helpers, bearer auth, and stream tokens", () => {
     if (!queryTokenRes.ok) expect(queryTokenRes.status).toBe(400);
 
     // Query string ?access_token= is also explicitly forbidden with HTTP 400
-    const queryAccessReq = new Request(`https://dailr.example.com/mcp?access_token=${token}`);
+    const queryAccessReq = new Request(`https://operator.example.com/mcp?access_token=${token}`);
     const queryAccessRes = verifyBearerAuth(queryAccessReq, token);
     expect(queryAccessRes.ok).toBe(false);
     if (!queryAccessRes.ok) expect(queryAccessRes.status).toBe(400);
@@ -187,7 +187,7 @@ describe("Twilio HMAC-SHA1 webhook signatures", () => {
 
   it("rejects altered params, URL, auth token, or missing signature", async () => {
     const authToken = "twilio_auth_token_test";
-    const url = "https://dailr.example.com/webhooks/twilio/status/call_1?leg=callee";
+    const url = "https://operator.example.com/webhooks/twilio/status/call_1?leg=callee";
     const params = {
       CallSid: "CA111",
       CallStatus: "in-progress",
@@ -207,7 +207,7 @@ describe("Twilio HMAC-SHA1 webhook signatures", () => {
       await verifyTwilioSignature(
         authToken,
         sig,
-        "https://dailr.example.com/webhooks/twilio/status/call_2?leg=callee",
+        "https://operator.example.com/webhooks/twilio/status/call_2?leg=callee",
         params
       )
     ).toBe(false);

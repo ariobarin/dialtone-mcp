@@ -1,8 +1,8 @@
-name = "dailr-site"
+name = "operator-site"
 compatibility_date = "2026-04-07"
 
 routes = [
-  { pattern = "dailr.ariobarin.com", custom_domain = true }
+  { pattern = "operator.ariobarin.com", custom_domain = true }
 ]
 
 [assets]

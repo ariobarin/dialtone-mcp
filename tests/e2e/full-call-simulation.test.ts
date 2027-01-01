@@ -76,7 +76,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
-async function startDailr(
+async function startOperator(
   env: EnvRecord,
   onBeforeClose?: () => Promise<void>
 ): Promise<{
@@ -120,7 +120,7 @@ async function startTwilioCall() {
     await twilio.stop();
     expect(twilio.errors).toEqual([]);
   });
-  const dailr = await startDailr(
+  const operator = await startOperator(
     {
       CARRIER: "twilio",
       TWILIO_ACCOUNT_SID: twilio.accountSid,
@@ -129,7 +129,7 @@ async function startTwilioCall() {
     },
     () => twilio.drain()
   );
-  return { twilio, ...dailr };
+  return { twilio, ...operator };
 }
 
 /** Dial and have the callee say hello, for tests that start from an active call. */
@@ -389,7 +389,7 @@ describe("Scenario 2: conference handoff, monitoring and reclaim over Twilio", (
     const ctx = await startAcceptedHandoff();
     const { twilio, mcp, stt, tts, callId, agentStream, userLeg, monitor } = ctx;
     const calleeLeg = twilio.legs[0]!;
-    const conference = `dailr-${callId}`;
+    const conference = `operator-${callId}`;
 
     // The callee heard the courtesy line on the original stream.
     expect(Buffer.from(agentStream.playedAudio)).toEqual(
@@ -520,7 +520,7 @@ describe("Scenario 3: a full call over Telnyx Call Control v2", () => {
       await telnyx.stop();
       expect(telnyx.errors).toEqual([]);
     });
-    const dailr = await startDailr(
+    const operator = await startOperator(
       {
         CARRIER: "telnyx",
         TELNYX_API_KEY: telnyx.apiKey,
@@ -530,11 +530,11 @@ describe("Scenario 3: a full call over Telnyx Call Control v2", () => {
       },
       () => telnyx.drain()
     );
-    const dialing = dailr.mcp.ok("dial", { to: CALLEE, purpose: "Refill a prescription" });
+    const dialing = operator.mcp.ok("dial", { to: CALLEE, purpose: "Refill a prescription" });
     const stream = await telnyx.stream("agent");
-    await stream.sendAudio(dailr.stt.utterance("Pharmacy line. Press 4 for refills."));
+    await stream.sendAudio(operator.stt.utterance("Pharmacy line. Press 4 for refills."));
     const dialed = await dialing;
-    return { telnyx, ...dailr, stream, dialed, callId: dialed.call_id };
+    return { telnyx, ...operator, stream, dialed, callId: dialed.call_id };
   }
 
   it("dials, presses keys, hands off, reclaims and hangs up", async () => {
@@ -579,7 +579,7 @@ describe("Scenario 3: a full call over Telnyx Call Control v2", () => {
     await telnyx.postEvent(userLeg, "call.gather.ended", { digits: "1", status: "valid" });
     expect((await handingOff).status).toBe("handed_off");
     expect(telnyx.bodiesFor("/v2/conferences")).toEqual([
-      expect.objectContaining({ call_control_id: calleeLeg.id, name: `dailr-${callId}` }),
+      expect.objectContaining({ call_control_id: calleeLeg.id, name: `operator-${callId}` }),
     ]);
     const conferencePath = `/v2/conferences/${telnyx.conferenceId}/actions`;
     expect(telnyx.bodiesFor(`${conferencePath}/join`)).toEqual([

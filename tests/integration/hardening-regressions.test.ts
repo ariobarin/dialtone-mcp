@@ -8,12 +8,12 @@ import { TwilioCarrier } from "../../src/carriers/twilio.js";
 import { TelnyxCarrier } from "../../src/carriers/telnyx.js";
 import type { CarrierAdapter } from "../../src/carriers/types.js";
 import type { SttProvider, SttSession, SttSessionHandlers, TtsProvider } from "../../src/speech/types.js";
-import type { DailrConfig } from "../../src/types.js";
+import type { OperatorConfig } from "../../src/types.js";
 
-function baseConfig(overrides: Partial<DailrConfig> = {}): DailrConfig {
+function baseConfig(overrides: Partial<OperatorConfig> = {}): OperatorConfig {
   return {
     mcpAuthToken: "secret-test-token-1234567890",
-    publicBaseUrl: "https://dailr.example.com",
+    publicBaseUrl: "https://operator.example.com",
     carrier: "twilio",
     callerId: "+14155550100",
     userPhoneNumber: "+14155550101",
@@ -271,13 +271,13 @@ describe("Adversarial review regressions", () => {
     const twilio = new TwilioCarrier(baseConfig().twilio!);
     const gatherRes = await twilio.handleWebhook(
       "handoff-gather",
-      new Request("https://dailr.example.com/webhooks/twilio/handoff-gather/call_orphan_user", {
+      new Request("https://operator.example.com/webhooks/twilio/handoff-gather/call_orphan_user", {
         method: "POST",
       }),
       "Digits=1&CallSid=CA_USER_1",
       {
         callId: "call_orphan_user",
-        publicBaseUrl: "https://dailr.example.com",
+        publicBaseUrl: "https://operator.example.com",
         streamToken: "",
         isCallEnded: true,
       }
@@ -491,9 +491,9 @@ describe("Adversarial review regressions", () => {
     });
     expect(
       await telnyx.verifyWebhookSignature(
-        new Request("https://dailr.example.com/webhooks/telnyx/events/c1", { method: "POST" }),
+        new Request("https://operator.example.com/webhooks/telnyx/events/c1", { method: "POST" }),
         "{}",
-        "https://dailr.example.com"
+        "https://operator.example.com"
       )
     ).toBe(false);
 
@@ -608,7 +608,7 @@ describe("Adversarial review regressions", () => {
     });
 
     const badVersion = await handleMcpHttpRequest(
-      new Request("https://dailr.example.com/mcp", {
+      new Request("https://operator.example.com/mcp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -621,7 +621,7 @@ describe("Adversarial review regressions", () => {
     expect(badVersion.status).toBe(400);
 
     const nullBatch = await handleMcpHttpRequest(
-      new Request("https://dailr.example.com/mcp", {
+      new Request("https://operator.example.com/mcp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify([null]),
@@ -633,7 +633,7 @@ describe("Adversarial review regressions", () => {
     expect(batchBody[0]?.error?.code).toBe(-32600);
 
     const clientResp = await handleMcpHttpRequest(
-      new Request("https://dailr.example.com/mcp", {
+      new Request("https://operator.example.com/mcp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 5, result: {} }),
